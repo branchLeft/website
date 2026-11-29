@@ -53,7 +53,7 @@ export default function Bespoke(): React.JSX.Element {
 
         <ul className="landing-facts">
           <li>builds start from £500, scaling with the size of your project</li>
-          <li>hosting starts from £10/month, scaling with traffic</li>
+          <li>hosting starts from £15/month on PublicPress</li>
         </ul>
 
         <section className="landing-block" aria-labelledby="who">
