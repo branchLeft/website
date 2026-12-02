@@ -1,7 +1,6 @@
 # syntax=docker/dockerfile:1.7
 
-FROM node@sha256:8996bb5821d62a8fd9bb27c1cb07462f3fdce6e47d640c6a881ead0b064ce216 AS base
-# ^ node:26.13.0-alpine (alpine 3.24) — resolved via `docker buildx imagetools inspect node:26.13.0-alpine`
+FROM node:26.13.0-alpine@sha256:8996bb5821d62a8fd9bb27c1cb07462f3fdce6e47d640c6a881ead0b064ce216 AS base
 ENV CI=true
 # The base's zlib 1.3.2 carries CVE-2026-4738 (critical); 1.4-r0 is the alpine 3.24 fix.
 RUN apk add --no-cache zlib=1.4-r0
@@ -40,5 +39,10 @@ COPY --chown=node:node --from=build-env /app/build ./build
 # (deploy/compose.yml) overrides CMD to run server/metrics-server.mjs from
 # this same image instead of react-router-serve.
 COPY --chown=node:node server ./server
-USER node
+# Numeric UID: the node image's `node` user is 1000 (CON-4 needs a numeric USER).
+USER 1000:1000
+# The app listens on PORT (8080 in deploy/compose.yml). The metrics service
+# overrides the healthcheck in Compose, since it does not serve the app port.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+  CMD wget -q -O /dev/null "http://127.0.0.1:${PORT:-8080}/" || exit 1
 CMD ["node_modules/.bin/react-router-serve", "build/server/index.js"]
