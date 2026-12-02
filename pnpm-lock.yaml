@@ -58,11 +58,11 @@ importers:
         specifier: ^4.14.0
         version: 4.14.0(playwright-core@1.65.1)
       '@branchleft/prettier-config':
-        specifier: ^0.8.8
-        version: 0.8.8
+        specifier: ^0.9.0
+        version: 0.9.0
       '@branchleft/tsconfig':
-        specifier: ^0.8.8
-        version: 0.8.8
+        specifier: ^0.9.0
+        version: 0.9.0
       '@eslint/js':
         specifier: ^9.0.0
         version: 9.39.5
@@ -238,11 +238,11 @@ packages:
       react: ^18.2.0 || ^19.0.0
       react-dom: ^18.2.0 || ^19.0.0
 
-  '@branchleft/prettier-config@0.8.8':
-    resolution: {integrity: sha512-m5jpoP/JIfsFrQLKrRwmPXUJ45ooRJuCBGEBMmeqUbb1fNXzGDlUBjO/fJgLtSFMl69+o4b+HMeb9EW1H/g0EA==, tarball: https://npm.pkg.github.com/download/@branchleft/prettier-config/0.8.8/d81021a85db0fe698e05240812439a83a57072b7}
+  '@branchleft/prettier-config@0.9.0':
+    resolution: {integrity: sha512-2KyTUH/aW88LXR/HW1KzlzQsZCu4had5Ef6qGk+eF7SQKoVs8esEVl4ZyjcdfjhKvuyYkBq545zq0wHcQRJOdw==, tarball: https://npm.pkg.github.com/download/@branchleft/prettier-config/0.9.0/3ec5f71272f5a74da9a61e3b638bcdae551c6843}
 
-  '@branchleft/tsconfig@0.8.8':
-    resolution: {integrity: sha512-8WSqebp1YDYaSW/4OCpRF2Lqj38Wkqs9xxEQH7ZIC7QHGvo4Bs6IZLH2Swt6swPXWTaIfiZ9vboyKEyo+KCEtg==, tarball: https://npm.pkg.github.com/download/@branchleft/tsconfig/0.8.8/1b611ebcfe69f5a0b5ccdd51b04ec084fa1800b9}
+  '@branchleft/tsconfig@0.9.0':
+    resolution: {integrity: sha512-zfbBcBLvRD2meCNelk83zQKBiqdoArZKZlCOwA7jiSypltEZKq42dNdxJfn/XkO2M2n5V/edp9K+1UXJLVOB3Q==, tarball: https://npm.pkg.github.com/download/@branchleft/tsconfig/0.9.0/61c5ed033103987aec2bd65d0fe2d1597a268978}
 
   '@eslint-community/eslint-utils@4.10.1':
     resolution: {integrity: sha512-cuadcxVFE8sDK6iWJbs8Sn0av2Nrh2QSGQhVlBW9AaAHqHwjWsZHT8LJ4hFGPh7ASBV2deFdM7H/DPjulmh8rg==}
@@ -2665,9 +2665,9 @@ snapshots:
     transitivePeerDependencies:
       - '@types/react'
 
-  '@branchleft/prettier-config@0.8.8': {}
+  '@branchleft/prettier-config@0.9.0': {}
 
-  '@branchleft/tsconfig@0.8.8': {}
+  '@branchleft/tsconfig@0.9.0': {}
 
   '@eslint-community/eslint-utils@4.10.1(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))':
     dependencies:

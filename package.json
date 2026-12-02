@@ -34,8 +34,8 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
-    "@branchleft/prettier-config": "^0.8.8",
-    "@branchleft/tsconfig": "^0.8.8",
+    "@branchleft/prettier-config": "^0.9.0",
+    "@branchleft/tsconfig": "^0.9.0",
     "@eslint/js": "^9.0.0",
     "@playwright/test": "^1.65.1",
     "@react-router/dev": "^8.5.2",
