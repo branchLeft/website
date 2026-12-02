@@ -66,16 +66,19 @@ runs:
     # download is a separate step below and does not use apt.
     # The runner's own apt (image update, unattended-upgrades) can hold the dpkg
     # lock for minutes. DPkg::Lock::Timeout makes apt wait for it instead of
-    # failing at once. Worst case: 3 x 240s attempts + 15s + 30s sleeps = 765s.
+    # failing at once. Run 46864689321 (PR #210) held the lock past a 240s attempt
+    # and every attempt was killed mid-wait, so the attempt bound sits above the
+    # 300s lock wait. Worst case: 3 x 330s attempts + 15s + 30s sleeps = 1035s,
+    # which is why the e2e job's timeout-minutes is 20.
     # A composite step takes no timeout-minutes, so the caller job's
     # timeout-minutes is the outer bound.
     - name: Install Playwright system dependencies
       if: inputs.playwright == 'true'
       shell: bash
       run: |
-        printf 'DPkg::Lock::Timeout "180";\n' | sudo tee /etc/apt/apt.conf.d/99dpkg-lock-timeout >/dev/null
+        printf 'DPkg::Lock::Timeout "300";\n' | sudo tee /etc/apt/apt.conf.d/99dpkg-lock-timeout >/dev/null
         for attempt in 1 2 3; do
-          if timeout 240 pnpm exec playwright install-deps chromium webkit; then
+          if timeout 330 pnpm exec playwright install-deps chromium webkit; then
             exit 0
           fi
           echo "::warning::install-deps attempt $attempt failed"
