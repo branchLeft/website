@@ -1,28 +1,21 @@
-# Code owners. The owner is a required reviewer ONLY for:
-# (a) GUARDRAILS: anything that, if changed, could weaken an agent guardrail
-#     or stop a required check protecting us (CLAUDE.md, .claude/, floors, the
-#     CI-config files that decide pass or fail, the workflows that enforce a
-#     required check or deploy, CODEOWNERS and its proof test).
-# (b) HUMAN-FACING DOCS: the owner's marketing, product and legal prose
+# Code owners. The owner is a required reviewer ONLY for what is truly theirs
+# (owner ruling of 2 Dec 2026): a change that could do real harm, cannot be
+# undone, and that nothing else prevents.
+# (a) CI GATES: the workflows that enforce a required check or deploy, the
+#     local actions they call, CODEOWNERS and the standards exemption files.
+#     Dependabot settings and every other workflow are agent-reviewed.
+# (b) AGENT INSTRUCTIONS: CLAUDE.md and .claude/.
+# (c) HUMAN-FACING DOCS: the owner's marketing, product and legal prose
 #     (home, about, solutions, privacy, terms, LICENSE, NOTICE, README).
-# EVERYTHING ELSE is released and lands on agent review plus green CI: the
-# Dockerfile, deploy compose, .npmrc, package.json, workspace file, components,
-# route table, mail-sending code, public files, and the Dependabot settings.
-# Owner ruling. GitHub applies the LAST matching pattern. No catch-all line.
+# EVERYTHING ELSE lands on agent review plus green CI: lint, format, type and
+# test configuration, coverage floors, the Dockerfile, deploy compose, build
+# files, components, the route table, mail-sending code and public files.
+# GitHub applies the LAST matching pattern. No catch-all line.
 # The shared standards lines (SYNC-1) stay the final lines.
 
-# 1. Guardrails: agent guidance, floors, and the CI-config files that decide pass or fail.
-#    The tests of the CI workflows (app/lib/ci-*.test.ts) are released.
+# 1. Agent instructions, and the CI-config files that decide pass or fail.
 **/CLAUDE.md                          @branchLeft/branchleft-admin
 /.claude/                             @branchLeft/branchleft-admin
-/tools/floors.tsv                     @branchLeft/branchleft-admin
-/vitest.config.ts                     @branchLeft/branchleft-admin
-/playwright.config.ts                 @branchLeft/branchleft-admin
-/.pre-commit-config.yaml              @branchLeft/branchleft-admin
-/.prettierignore                      @branchLeft/branchleft-admin
-/.gitignore                           @branchLeft/branchleft-admin
-/eslint.config.js                     @branchLeft/branchleft-admin
-/tsconfig.json                        @branchLeft/branchleft-admin
 # ci.yml carries both required checks and the deploy on push; the local actions it
 # calls run inside those jobs. codeql.yml grants a write permission, so it stays
 # owned. The other two workflow callers come from the shared lines at the end.
@@ -30,7 +23,6 @@
 /.github/workflows/ci.yml             @branchLeft/branchleft-admin
 /.github/workflows/codeql.yml         @branchLeft/branchleft-admin
 /.github/actions/                     @branchLeft/branchleft-admin
-/app/lib/codeowners-ownership.test.ts @branchLeft/branchleft-admin
 **/CODEOWNERS                         @branchLeft/branchleft-admin
 
 # 2. The owner's words: marketing, product and legal text.

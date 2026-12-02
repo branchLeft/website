@@ -89,9 +89,6 @@ const OWNED: ReadonlyArray<readonly [string, string]> = [
   ['.github/CODEOWNERS', '1: the rules themselves'],
   ['CLAUDE.md', '1: agent guidance'],
   ['.claude/.gitignore', '1: agent guidance directory'],
-  ['tools/floors.tsv', '1: floor file'],
-  ['vitest.config.ts', '1: coverage thresholds CI reads'],
-  ['tsconfig.json', '1: CI-config file'],
   ['.github/workflows/ci.yml', '3: required checks and the deploy'],
   ['.github/workflows/codeql.yml', '3: grants a write permission'],
   ['.github/workflows/standards.yml', '3: required check, shared line'],
@@ -102,11 +99,19 @@ const OWNED: ReadonlyArray<readonly [string, string]> = [
   ['LICENSE', '8: legal text'],
   ['README.md', '8: top-level doc for other people'],
   ['app/routes/home.tsx', '8: marketing prose'],
-  ['app/lib/codeowners-ownership.test.ts', '1: the test of this file'],
 ];
 
 // One path per released class, and the paths that matched by name only.
 const UNOWNED: ReadonlyArray<readonly [string, string]> = [
+  ['tools/floors.tsv', 'released: coverage floors'],
+  ['vitest.config.ts', 'released: test config'],
+  ['playwright.config.ts', 'released: test config'],
+  ['eslint.config.js', 'released: lint config'],
+  ['tsconfig.json', 'released: type config'],
+  ['.pre-commit-config.yaml', 'released: lint config'],
+  ['.prettierignore', 'released: format config'],
+  ['.gitignore', 'released'],
+  ['app/lib/codeowners-ownership.test.ts', 'released: test'],
   ['package.json', 'released: dependency bumps land on agent review'],
   ['pnpm-workspace.yaml', 'released'],
   ['.npmrc', 'released'],
