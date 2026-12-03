@@ -30,10 +30,10 @@ READY_TIMEOUT_S: Final = 120.0
 OVERRIDE: Final = """\
 services:
   website:
-    ports: !reset
+    ports: !override
       - '127.0.0.1:8080:8080'
   website-metrics:
-    ports: !reset
+    ports: !override
       - '127.0.0.1:9092:9092'
 """
 
