@@ -111,6 +111,38 @@ jobs:
             --tag website:ci \
             .
 
+  compose-smoke:
+    name: Compose runtime smoke
+    runs-on: ubuntu-latest
+    # Starts deploy/compose.yml against the image built here, then checks the
+    # app answers, a failed contact send reaches the shared counter volume and
+    # the metrics service reads it back. Dummy SMTP values: the send is meant
+    # to fail against a closed local port.
+    timeout-minutes: 15
+    env:
+      IMAGE: website:ci
+      CONTACT_SMTP_HOST: 127.0.0.1
+      CONTACT_SMTP_PORT: '1'
+      CONTACT_SMTP_USER: ci-smoke
+      CONTACT_SMTP_PASSWORD: ci-smoke
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build image
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          docker build \
+            --secret id=node_auth_token,env=NODE_AUTH_TOKEN \
+            --tag website:ci \
+            .
+
+      - name: Run the compose smoke test
+        run: python3 deploy/ci/compose_smoke.py
+
   verify-package-attestations:
     name: Verify package attestations
     runs-on: ubuntu-latest
