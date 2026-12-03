@@ -117,6 +117,7 @@ def main() -> int:
         deadline = time.monotonic() + READY_TIMEOUT_S
         status = 1
         try:
+            run_compose(override, "config")
             up = run_compose(override, "up", "-d", "--wait", "--wait-timeout", "180")
             if up != 0:
                 raise RuntimeError(f"docker compose up exited {up}")
@@ -128,6 +129,7 @@ def main() -> int:
         except Exception as error:  # noqa: BLE001 - report every failure, then fail CI
             print(f"compose smoke: FAIL: {error}", file=sys.stderr, flush=True)
         finally:
+            run_compose(override, "ps", "-a")
             run_compose(override, "logs", "--no-color")
             run_compose(override, "down", "-v")
         return status
