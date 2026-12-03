@@ -33,8 +33,6 @@ services:
       # over the private network -- matching edge1's own compose.yml, which
       # binds its metrics ports the same way rather than to 0.0.0.0.
       - '10.20.1.100:8080:8080'
-    volumes:
-      - contact-metrics:/var/lib/branchleft/metrics
     healthcheck:
       test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:8080/']
       interval: 30s
