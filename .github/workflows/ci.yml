@@ -63,7 +63,8 @@ jobs:
     # ubuntu-latest once Playwright ships a WebKit build for 26.04.
     runs-on: ubuntu-24.04
     # Observed 2.05-2.72min over the last 20 successful runs (p95 2.55min).
-    timeout-minutes: 15
+    # 20, not 15: the install-deps retry budget is 1035s (see the composite).
+    timeout-minutes: 20
 
     steps:
       - name: Checkout

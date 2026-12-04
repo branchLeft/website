@@ -134,7 +134,7 @@ describe('ci.yml e2e Playwright install, through the setup composite', () => {
       systemDeps,
       'pnpm exec playwright install-deps chromium webkit',
       'install-deps failed after 3 attempts',
-      240
+      330
     );
   });
 
