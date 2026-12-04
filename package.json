@@ -19,9 +19,9 @@
     "prepare": "[ \"$CI\" = \"true\" ] || pre-commit install"
   },
   "dependencies": {
-    "@branchleft/brand-branchleft": "0.3.0",
-    "@branchleft/brand-publicpress": "0.3.0",
-    "@branchleft/components": "0.6.0",
+    "@branchleft/brand-branchleft": "0.3.1",
+    "@branchleft/brand-publicpress": "0.3.1",
+    "@branchleft/components": "1.0.0",
     "@react-router/node": "^8.5.3",
     "@react-router/serve": "^8.5.3",
     "framer-motion": "^14.12.0",
