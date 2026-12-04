@@ -18,14 +18,14 @@ importers:
   .:
     dependencies:
       '@branchleft/brand-branchleft':
-        specifier: 0.3.0
-        version: 0.3.0(@branchleft/components@0.6.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.3.1
+        version: 0.3.1(@branchleft/components@1.0.0(framer-motion@14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.84.0(@types/react@19.3.3)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@branchleft/brand-publicpress':
-        specifier: 0.3.0
-        version: 0.3.0(@branchleft/components@0.6.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.3.1
+        version: 0.3.1(@branchleft/components@1.0.0(framer-motion@14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.84.0(@types/react@19.3.3)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@branchleft/components':
-        specifier: 0.6.0
-        version: 0.6.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 1.0.0
+        version: 1.0.0(framer-motion@14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.84.0(@types/react@19.3.3)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@react-router/node':
         specifier: ^8.5.3
         version: 8.5.3(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@6.0.3)
@@ -218,23 +218,25 @@ packages:
     resolution: {integrity: sha512-6zABk/ECA/QYSCQ1NGiVwwbQerUCZ+TQbp64Q3AgmfNvurHH0j8TtXa1qbShXA6qqkpAj4V5W8pP6mLe1mcMqA==}
     engines: {node: '>=18'}
 
-  '@branchleft/brand-branchleft@0.3.0':
-    resolution: {integrity: sha512-7jfdez4cR33bjQ5X3LngUMPMY4SWTd05hOwLnruKIgBS+7ypcZELT9kVsbpKorp7HmdZZmRK+HtLyhxTk06qgA==, tarball: https://npm.pkg.github.com/download/@branchleft/brand-branchleft/0.3.0/a1a29ac21e2cb41824321274e29ddb67acc67cc3}
+  '@branchleft/brand-branchleft@0.3.1':
+    resolution: {integrity: sha512-uvPQnsfds0QzZuvgLxnpDM+HSTCp5nqWOYt+w6QGeAwT/4yGPphPonhmLsMCUohWa3VmCah742A4VTcGBOIglw==, tarball: https://npm.pkg.github.com/download/@branchleft/brand-branchleft/0.3.1/cb2bc119500890c042bac55afa24fd5a07bad15e}
     peerDependencies:
-      '@branchleft/components': '>=0.4.0 <1.0.0'
+      '@branchleft/components': '>=1.0.0 <2.0.0'
       react: ^18.2.0 || ^19.0.0
       react-dom: ^18.2.0 || ^19.0.0
 
-  '@branchleft/brand-publicpress@0.3.0':
-    resolution: {integrity: sha512-3RhzUYyXljDfiCvL+uUh0xb4GmAqFXcNC/FelTcYlkuW6QZ7nKUhPWRKWnH8NH1brrU0p0LUn/68lIDLSNtvjA==, tarball: https://npm.pkg.github.com/download/@branchleft/brand-publicpress/0.3.0/bd8093da8dd190711dcd16a0610f51a4f5924c83}
+  '@branchleft/brand-publicpress@0.3.1':
+    resolution: {integrity: sha512-bp8WrQBYa4S4P4aPjiipx71G0h519e6mnfk8ln1jZub0ZYFCCNZuB72QaLu9+JahqfzmQyAuFKUwH4GEB1E6bg==, tarball: https://npm.pkg.github.com/download/@branchleft/brand-publicpress/0.3.1/83cbe62a7cee3d40605e2e9a88532bfc0cca6947}
     peerDependencies:
-      '@branchleft/components': '>=0.6.0 <1.0.0'
+      '@branchleft/components': '>=1.0.0 <2.0.0'
       react: ^18.2.0 || ^19.0.0
       react-dom: ^18.2.0 || ^19.0.0
 
-  '@branchleft/components@0.6.0':
-    resolution: {integrity: sha512-n/9217X//k+h4FR4+l2NxHVDx1SeEndecX3mwMypAAkySDQ5w986OfCWP4dOXRFIClSHtVce1ejIAkalfT1IUw==, tarball: https://npm.pkg.github.com/download/@branchleft/components/0.6.0/e487c43e51d6d254fe4c000d7b9e19837293e128}
+  '@branchleft/components@1.0.0':
+    resolution: {integrity: sha512-UaznTHz4n00zycIKwidmacOaTPIDenBOQX9CCzUDTuZoeeqyvho5dNsupL3a76adZJseVpwCgu9Tg1ovD9wd2g==, tarball: https://npm.pkg.github.com/download/@branchleft/components/1.0.0/f64721839237a1e0df1c59ae5aa87625cf7b6d4f}
     peerDependencies:
+      framer-motion: ^13.0.0 || ^14.0.0
+      lucide-react: ^1.70.0
       react: ^18.2.0 || ^19.0.0
       react-dom: ^18.2.0 || ^19.0.0
 
@@ -1318,17 +1320,6 @@ packages:
     resolution: {integrity: sha512-buRG0fpBtRHSTCOASe6hD258tEubFoRLb4ZNA6NxMVHNw2gOcwHo9wyablzMzOA5z9xA9L1KNjk/Nt6MT9aYow==}
     engines: {node: '>= 0.6'}
 
-  framer-motion@13.4.6:
-    resolution: {integrity: sha512-TwKWt2CC8rjhARzwV00TZIh04ipumSAqyKM/JZmS+urdncSHg6wTF/mfj/Fd6Oi2W01TZSWsiA3uxXDrXZtKyw==}
-    peerDependencies:
-      react: ^18.0.0 || ^19.0.0
-      react-dom: ^18.0.0 || ^19.0.0
-    peerDependenciesMeta:
-      react:
-        optional: true
-      react-dom:
-        optional: true
-
   framer-motion@14.14.0:
     resolution: {integrity: sha512-fidRX0VzkZdA9OovFiBSzJtt9/jLcJpna78Z+KCqQQZIWoIpN3tOhEXAhhAw/FObUUh+o3Y18yx1F4BP0mVJ8Q==}
     peerDependencies:
@@ -1825,14 +1816,8 @@ packages:
     resolution: {integrity: sha512-tljKC0ex20AjO58Ob/eZ53JloycbVswbVNCHx6V6VLGzqt/w8dIynVGL0G8qVjNKwiA7sYSogCrN6QtJ82IV+g==}
     engines: {node: '>= 0.8.0'}
 
-  motion-dom@13.5.1:
-    resolution: {integrity: sha512-/7CVCD20Mz1KobktorpdgvowV0V41J7UxqE+qWS3GkSJqrRr5ft+2RloOYtEKv+wvBp3JaSFBclhxt4ja8ovHg==}
-
   motion-dom@14.14.0:
     resolution: {integrity: sha512-IAxcKhYkuQA2W0Tlx1AvVgImfqEoF3/t3IovbPQJlYkefmGsmrXjn967lMII5VmFmLpQEab4+ZkHo/ijJ4Esig==}
-
-  motion-utils@13.5.0:
-    resolution: {integrity: sha512-Hqe/sqjIKliPZg8sVjWAkdySDPJNIeKH+euVkDOG8ri3DUUU7ZjndmHsGqEPz2iHpiyVaV5I22iguCMHU2he+Q==}
 
   motion-utils@14.7.0:
     resolution: {integrity: sha512-woO0/Nb7ys75f94fjvQi/6leiHGvZUYkeHUPEZ3vxsV+9OpEVhkxp01x8MlRwX0zt31EqgXsKDAoBoJLC148Tw==}
@@ -2651,26 +2636,24 @@ snapshots:
 
   '@bcoe/v8-coverage@1.0.2': {}
 
-  '@branchleft/brand-branchleft@0.3.0(@branchleft/components@0.6.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@branchleft/brand-branchleft@0.3.1(@branchleft/components@1.0.0(framer-motion@14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.84.0(@types/react@19.3.3)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@branchleft/components': 0.6.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@branchleft/components': 1.0.0(framer-motion@14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.84.0(@types/react@19.3.3)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@branchleft/brand-publicpress@0.3.0(@branchleft/components@0.6.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@branchleft/brand-publicpress@0.3.1(@branchleft/components@1.0.0(framer-motion@14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.84.0(@types/react@19.3.3)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@branchleft/components': 0.6.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@branchleft/components': 1.0.0(framer-motion@14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.84.0(@types/react@19.3.3)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@branchleft/components@0.6.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@branchleft/components@1.0.0(framer-motion@14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(lucide-react@1.84.0(@types/react@19.3.3)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      framer-motion: 13.4.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      framer-motion: 14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       lucide-react: 1.84.0(@types/react@19.3.3)(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-    transitivePeerDependencies:
-      - '@types/react'
 
   '@branchleft/prettier-config@0.9.0': {}
 
@@ -3853,15 +3836,6 @@ snapshots:
 
   forwarded@0.2.0: {}
 
-  framer-motion@13.4.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
-    dependencies:
-      motion-dom: 13.5.1
-      motion-utils: 13.5.0
-      tslib: 2.8.1
-    optionalDependencies:
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-
   framer-motion@14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       motion-dom: 14.14.0
@@ -4341,15 +4315,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  motion-dom@13.5.1:
-    dependencies:
-      motion-utils: 13.5.0
-
   motion-dom@14.14.0:
     dependencies:
       motion-utils: 14.7.0
-
-  motion-utils@13.5.0: {}
 
   motion-utils@14.7.0: {}
 
