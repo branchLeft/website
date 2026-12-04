@@ -39,6 +39,10 @@ COPY --chown=node:node --from=build-env /app/build ./build
 # (deploy/compose.yml) overrides CMD to run server/metrics-server.mjs from
 # this same image instead of react-router-serve.
 COPY --chown=node:node server ./server
+# Named volumes copy ownership only from a directory that exists in the image.
+# Without this, the counter volume is root-owned and the app (USER 1000:1000) cannot
+# write the contact-form failure counter.
+RUN mkdir -p /var/lib/branchleft/metrics && chown node:node /var/lib/branchleft/metrics
 # Numeric UID: the node image's `node` user is 1000 (CON-4 needs a numeric USER).
 USER 1000:1000
 # The app listens on PORT (8080 in deploy/compose.yml). The metrics service
