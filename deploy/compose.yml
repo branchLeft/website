@@ -52,6 +52,13 @@ services:
     # one service.
     mem_limit: 512m
     cpu_shares: 512
+    cpus: 1.0
+    pids_limit: 256
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
 
   website-metrics:
     # Bounded log files (doc 14 s18.2): Docker's json-file default is unbounded.
@@ -76,6 +83,16 @@ services:
       - contact-metrics:/var/lib/branchleft/metrics:ro
     mem_limit: 64m
     cpu_shares: 64
+    cpus: 0.25
+    pids_limit: 64
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    # The image's HEALTHCHECK probes the app port, which this service does not serve.
+    healthcheck:
+      disable: true
 
 volumes:
   contact-metrics:

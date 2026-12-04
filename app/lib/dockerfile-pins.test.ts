@@ -42,7 +42,7 @@ describe('Dockerfile pins', () => {
 
   it('uses the scanned base digest for the base image', () => {
     const baseLine = fromLines(dockerfile)[0];
-    expect(baseLine).toBe(`FROM node@${SCANNED_BASE_DIGEST} AS base`);
+    expect(baseLine).toBe(`FROM node:26.13.0-alpine@${SCANNED_BASE_DIGEST} AS base`);
   });
 
   it('pins zlib to the alpine 3.24 release that fixes CVE-2026-4738', () => {
