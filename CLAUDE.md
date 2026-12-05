@@ -37,7 +37,7 @@ Open: git history holds an `encryptionsalt` from a removed Pulumi stack file. Cl
 ## Contact Form
 
 - `/contact` posts to the action in `app/routes/contact.tsx`, which calls `sendContactEmail` (`app/lib/sendContactEmail.server.ts`). It sends over SMTP AUTH submission (587, STARTTLS) on branchLeft's self-hosted mail platform, to `info@branchleft.co.uk`.
-- The `CONTACT_SMTP_*` variables (see `.env.example`) are never committed. They are written by hand to `/etc/branchleft/website.env` on `app1` (`deploy/RUNBOOK-app1-website.md` §1). The submission account is send-as-only and separate from the mailbox password.
+- The `CONTACT_SMTP_*` variables (see `.env.example`) are never committed. The `website_app1` role in `shared-infra` writes them to `/etc/branchleft/website.env` on `app1` from the host's inputs file (`deploy/RUNBOOK-app1-website.md` §1). The submission account is send-as-only and separate from the mailbox password.
 - A failed send increments a Prometheus counter in `server/metrics.mjs`, served by `server/metrics-server.mjs` on a private port (`deploy/compose.yml`).
 
 ## Styling

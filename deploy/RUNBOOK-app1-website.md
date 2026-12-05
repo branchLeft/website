@@ -1,151 +1,108 @@
 # Runbook — the website stack on `app1`
 
-Bootstrapping `deploy/compose.yml` onto `app1` so CI's digest deploys
-(`.github/workflows/ci.yml`'s `deploy` job) have something to restart, and
-rotating the CI deploy key that lets it do so.
+What puts `deploy/compose.yml` and the stack's secret onto `app1`, so CI's
+digest deploys (`.github/workflows/ci.yml`'s `deploy` job) have something to
+restart, and how the CI deploy key is rotated.
 
-`app1` is `167.233.93.244` (private `10.20.1.100`), provisioned by
-`branchLeft/ghost-platform`'s hosts stack per
-`ghost-platform-docs/14-hetzner-migration-programme.md` §3.4's stack-homing
-decision — this repo owns the container definition, not the host. Every
-`ssh`/`rsync` below that targets `root@` uses the platform owner's key,
-`~/.ssh/id_ed25519_hetzner`, the same one every other Hetzner runbook in this
-estate uses. Run every command from the root of a `branchLeft/website`
-checkout.
+The host side is the Ansible role `website_app1` in
+[`branchLeft/shared-infra`](https://github.com/branchLeft/shared-infra)
+(`ansible/roles/website_app1`, with its README), applied to `app1` by the gated
+delivery (`ansible/playbooks/app1.yml`). The stack's files are not written by hand. This
+repo owns the container definition, not the host.
+
+What the role does and what stays outside it:
+
+| Was a hand step                                                        | Now                                                                               |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Write `/etc/branchleft/website.env` (the four `CONTACT_SMTP_*` values) | `website_app1` writes it, root `0600`, from the host's inputs file.               |
+| Create `/opt/branchleft/website` and copy `compose.yml` into it        | `website_app1` does both, root-owned.                                             |
+| `systemctl enable branchleft-compose@website`                          | `website_app1` enables the unit and does not start it.                            |
+| Pin an image digest and restart the stack                              | Still CI's `deploy` job, over SSH (step 3). The role is given no image on `app1`. |
+
+The CI deploy job still holds the deploy SSH key and pins the host key. They go
+when the signed-image route replaces the SSH deploy, which needs the host
+applier (`promote_host`) switched on and the website's ledger entries written
+([ISSUE branchLeft/workspace#3132](https://github.com/branchLeft/workspace/issues/3132)).
+Until then, do not remove them from the workflow.
+
+Run every command from the root of a `branchLeft/website` checkout.
 
 ## What has to be true first
 
-`shared-infra/hetzner/RUNBOOK-provision-host.md` must have been run against
-`app1`: Docker, `branchleft-compose@.service` and
-`/usr/local/sbin/branchleft-deploy` installed, plus the `deploy` account and
-its CI keypair from `shared-infra/hetzner-host/cloudInit.ts`. Confirm:
+The host is provisioned with Docker, `branchleft-compose@.service`,
+`/usr/local/sbin/branchleft-deploy` and the `deploy` account, and `app1` is
+pulling its playbook from `shared-infra`. Host details (addresses, the
+owner's access key) are in the private `branchLeft/ops-docs` repository, not
+here.
+
+## 1. Check the host holds what the role delivers
+
+Nothing is written by hand. The one owner step behind it is the host's inputs
+file (`/etc/branchleft/host-inputs.json`, root-only), which holds the four
+`CONTACT_SMTP_*` values; it is placed and rotated with
+`ansible/tools/seed_host_inputs.py` in `shared-infra`, and the `host_inputs`
+role's README says how. To change the SMTP values, change that file and let the
+gated apply run. The submission account is the dedicated send-as-only one;
+rotate it on the mail host only if it needs to change, never here.
+
+After a gated apply of `app1`, on the host:
 
 ```bash
-ssh -i ~/.ssh/id_ed25519_hetzner root@167.233.93.244 '
-  systemctl is-active docker &&
-  test -x /usr/local/sbin/branchleft-deploy &&
-  systemctl cat branchleft-compose@.service >/dev/null &&
-  echo provisioned'
+ls -l /etc/branchleft/website.env /opt/branchleft/website/compose.yml
+systemctl is-enabled branchleft-compose@website
 ```
 
-Expect `active` then `provisioned`. This runbook does not provision the host
-itself — that is `ghost-platform`'s job, run once ahead of every service that
-lands on `app1`.
+Expect `-rw-------` `root root` for the first file, `-rw-r--r--` `root root`
+for the second, and `enabled`.
 
-## 1. Write the stack's secret on the host
+## 2. Make the package public (first push only)
 
-`/etc/branchleft/website.env` is the file `branchleft-compose@website` loads
-for stack secrets, and nothing automated ever writes it — the CI deploy
-account's one sudo-permitted command writes
-`/etc/branchleft/website.image.env` and only that. It needs the four contact
-form SMTP values (`website/CLAUDE.md`'s "Contact form" section).
+`ghcr.io/branchleft/website` must be a **public** package before the first
+deploy succeeds: `docker compose pull` runs as root with no registry credential
+on this host, the same posture every other estate host takes. First push only:
+<https://github.com/orgs/branchLeft/packages/container/website/settings>,
+"Change package visibility", choose Public, confirm. This is a platform-owner
+action; there is no reviewed path to it.
 
-Read each into a variable first — a placeholder pasted straight into the
-`ssh` command below would write the literal text to the file and fail
-silently, and even the real value would sit in this shell's history and, for
-the password, in this terminal's scrollback. Paste each line on its own,
-type or paste the value at the prompt it shows, then move to the next:
+## 3. Deploy the image
 
-```bash
-printf 'SMTP host: '; read -r CONTACT_SMTP_HOST
-```
-
-```bash
-printf 'SMTP port: '; read -r CONTACT_SMTP_PORT
-```
+CI's `deploy` job (push to `main`) does this. It attests the pushed digest,
+then runs `branchleft-deploy website ghcr.io/branchleft/website@<DIGEST>` as
+the `deploy` account. `branchleft-deploy` refuses a digest that is not
+attested by this repository's `ci.yml` on `refs/heads/main`. For the very first
+run, or to confirm the account works before trusting CI with it, run the same
+command as `deploy` on the host:
 
 ```bash
-printf 'SMTP user: '; read -r CONTACT_SMTP_USER
-```
-
-```bash
-printf 'SMTP password: '; read -rs CONTACT_SMTP_PASSWORD; echo
-```
-
-Then send the script over `ssh`'s stdin rather than as part of the command
-line: an unquoted heredoc still substitutes the four variables before
-sending, but the values travel as stdin, never as an argument any local
-process shows in `ps` to every other user on this machine.
-
-```bash
-ssh -i ~/.ssh/id_ed25519_hetzner root@167.233.93.244 bash -s <<EOF
-install -d -m 0755 -o root -g root /etc/branchleft &&
-umask 077 &&
-{ printf "CONTACT_SMTP_HOST=%s\n" "$CONTACT_SMTP_HOST";
-  printf "CONTACT_SMTP_PORT=%s\n" "$CONTACT_SMTP_PORT";
-  printf "CONTACT_SMTP_USER=%s\n" "$CONTACT_SMTP_USER";
-  printf "CONTACT_SMTP_PASSWORD=%s\n" "$CONTACT_SMTP_PASSWORD"; } > /etc/branchleft/website.env &&
-chmod 0600 /etc/branchleft/website.env &&
-ls -l /etc/branchleft/website.env
-EOF
-unset CONTACT_SMTP_HOST CONTACT_SMTP_PORT CONTACT_SMTP_USER CONTACT_SMTP_PASSWORD
-```
-
-Expect `-rw------- 1 root root`. The credential is the dedicated,
-send-as-only submission account — rotate it on the mail host only if it
-needs to change, never here.
-
-## 2. Copy the stack directory onto the host
-
-Provisioning creates `/opt/branchleft` itself but no per-service directory
-under it — the edge and monitoring stacks get theirs from a directory-tree
-`rsync`, which creates its own destination; this stack's `rsync` copies one
-file into a directory that has to already exist:
-
-```bash
-ssh -i ~/.ssh/id_ed25519_hetzner root@167.233.93.244 \
-  'install -d -m 0755 -o root -g root /opt/branchleft/website'
-
-rsync -av -e 'ssh -i ~/.ssh/id_ed25519_hetzner' \
-  deploy/compose.yml root@167.233.93.244:/opt/branchleft/website/compose.yml
-```
-
-Not `--delete`, and not the whole `deploy/` directory: `RUNBOOK-app1-website.md`
-itself must never land on the host, and this stack has no per-posture generated
-files the way the edge stack does — one file, copied whole.
-
-## 3. Enable the unit
-
-```bash
-ssh -i ~/.ssh/id_ed25519_hetzner root@167.233.93.244 \
-  'systemctl enable branchleft-compose@website'
-```
-
-## 4. First deploy
-
-CI's `deploy` job (push to `main`) does this from here on. For the very
-first run, or to confirm the account works before trusting CI with it:
-
-```bash
-ssh -i ~/.ssh/id_ed25519_hetzner deploy@167.233.93.244 \
-  'sudo -n /usr/local/sbin/branchleft-deploy website ghcr.io/branchleft/website@<DIGEST>'
+sudo -n /usr/local/sbin/branchleft-deploy website ghcr.io/branchleft/website@<DIGEST>
 ```
 
 Expect `branchleft-deploy: website now pinned to ghcr.io/branchleft/website@<DIGEST>`.
-`ghcr.io/branchleft/website` must be a **public** package before this
-succeeds — `docker compose pull` runs as root with no registry credential on
-this host, the same posture every other estate host takes. First push only:
-<https://github.com/orgs/branchLeft/packages/container/website/settings>,
-"Change package visibility", choose Public, confirm. This is a
-platform-owner action; there is no reviewed path to it.
 
-## 5. Verify
+## 4. Verify
+
+On the host:
 
 ```bash
-ssh -i ~/.ssh/id_ed25519_hetzner root@167.233.93.244 '
-  docker ps --filter label=com.docker.compose.project=website &&
-  curl -fsS --max-time 10 http://10.20.1.100:8080/ -o /dev/null && echo app-ok &&
-  curl -fsS --max-time 10 http://10.20.1.100:9092/metrics'
+docker ps --filter label=com.docker.compose.project=website
+curl -fsS --max-time 10 http://<APP1_PRIVATE_ADDRESS>:8080/ -o /dev/null && echo app-ok
+curl -fsS --max-time 10 http://<APP1_PRIVATE_ADDRESS>:9092/metrics
 ```
 
-Expect two containers `Up`, `app-ok`, and a `branchleft_website_contact_form_send_failures_total`
-line reading `0` on a freshly deployed stack.
+`<APP1_PRIVATE_ADDRESS>` is in `branchLeft/ops-docs`. Expect two containers
+`Up`, `app-ok`, and a `branchleft_website_contact_form_send_failures_total`
+line reading `0` on a freshly deployed stack. The role's own smoke test covers
+the app port only; the metrics line stays a check here.
 
 ## Rotating the CI deploy key
 
-Identical procedure to `shared-infra/hetzner/RUNBOOK-provision-host.md`
-"Rotating the deploy key" — that key is per-host, shared by every service CI
-deploys to a given host, not per-repository. Generate, append, prove, replace
-the `HETZNER_APP1_DEPLOY_SSH_KEY` secret on **every** repository that deploys
-to `app1`, then remove the old line. `app1` has one deployer today
-(`branchLeft/website`); update this list as more land.
+The website's CI uses the unscoped, host-level `deploy` key, shared by every
+service CI deploys to a given host, not a per-repository slot key. The host
+side stays the procedure in `shared-infra/hetzner/RUNBOOK-provision-host.md`,
+"Rotating the deploy key": generate, append, prove, replace the
+`HETZNER_APP1_DEPLOY_SSH_KEY` secret on **every** repository that deploys to
+`app1`, then remove the old line. `app1` has one deployer today
+(`branchLeft/website`); update this list as more land. The `deploy_slot_keys`
+role manages slot keys only and does not touch this key. The key and its
+secret are retired with the SSH deploy
+([ISSUE branchLeft/workspace#3132](https://github.com/branchLeft/workspace/issues/3132)).
