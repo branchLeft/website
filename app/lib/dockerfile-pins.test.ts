@@ -4,11 +4,12 @@ import { describe, expect, it } from 'vitest';
 
 import { readRepoFile } from './test-helpers/repo-text';
 
-// The base image digest is the index of node:26.13.0-alpine, the base the image
-// scan was run against on 2026-11-10. Grype reported one critical (zlib) and
-// npm-bundled highs in it; the pins below clear them.
+// The base image digest is the index of node:26.14.0-alpine (alpine 3.25), the
+// base the image scan was run against on 2026-12-05. Its zlib is already 1.4-r0;
+// the npm-bundled tar, glob and minimatch findings have no npm release that
+// carries a fix (npm 12.2.3 still bundles tar 7.5.x), so the pins below stand.
 const SCANNED_BASE_DIGEST =
-  'sha256:8996bb5821d62a8fd9bb27c1cb07462f3fdce6e47d640c6a881ead0b064ce216';
+  'sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb';
 
 const dockerfile = readRepoFile('Dockerfile');
 const packageJson = JSON.parse(readRepoFile('package.json')) as {
@@ -42,10 +43,10 @@ describe('Dockerfile pins', () => {
 
   it('uses the scanned base digest for the base image', () => {
     const baseLine = fromLines(dockerfile)[0];
-    expect(baseLine).toBe(`FROM node:26.13.0-alpine@${SCANNED_BASE_DIGEST} AS base`);
+    expect(baseLine).toBe(`FROM node:26.14.0-alpine@${SCANNED_BASE_DIGEST} AS base`);
   });
 
-  it('pins zlib to the alpine 3.24 release that fixes CVE-2026-4738', () => {
+  it('pins zlib to the alpine release (3.24 and 3.25) that fixes CVE-2026-4738', () => {
     expect(dockerfile).toMatch(/^RUN apk add --no-cache zlib=1\.4-r0$/m);
   });
 
