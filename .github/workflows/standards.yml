@@ -10,4 +10,4 @@ permissions:
 
 jobs:
   standards:
-    uses: branchLeft/standards/.github/workflows/standards.yml@v0.9.1
+    uses: branchLeft/standards/.github/workflows/standards.yml@64de9a0bc77075aa52bfd63a2dd3fe40fceaa774 # v0.10.0
