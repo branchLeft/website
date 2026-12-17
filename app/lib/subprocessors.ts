@@ -52,8 +52,8 @@ export const SUBPROCESSORS: readonly SubProcessor[] = [
     id: 'ovhcloud',
     name: 'OVHcloud',
     purpose:
-      'Object storage for the second copy of backups, held off the primary host, and branchLeft document storage.',
-    data: 'Encrypted database dumps, copies of media files, and branchLeft document storage.',
+      'Planned: object storage for the second copy of backups, held off the primary host, and branchLeft document storage. The storage has not been set up yet.',
+    data: 'Once in use: encrypted database dumps, copies of media files, and branchLeft document storage.',
     location: stated('London, United Kingdom'),
     notes: [
       'Transfer basis for sending EU-hosted data to this UK location: being confirmed.',
