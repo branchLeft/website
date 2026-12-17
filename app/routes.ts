@@ -8,6 +8,9 @@ export default [
   route('contact', 'routes/contact.tsx'),
   route('privacy', 'routes/privacy.tsx'),
   route('terms', 'routes/terms.tsx'),
+  // Unlisted: not linked from the nav, footer or home page, and kept out of the
+  // sitemap (see UNLISTED_PATHS in app/lib/page-paths.test.ts) until the owner links it.
+  route('sub-processors', 'routes/sub-processors.tsx'),
   // The pages these addresses served were folded into /publicpress and
   // /bespoke; links already shared keep working through a permanent redirect.
   route('solutions/local-news', 'routes/moved.tsx', { id: 'moved-local-news' }),

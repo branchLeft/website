@@ -14,10 +14,17 @@ const RESOURCE_ROUTE_PATHS = new Set([
   'solutions/affordable-websites',
 ]);
 
+// Real pages kept out of the sitemap on purpose. /sub-processors is noindex and
+// unlinked until the owner links it; add it to PAGE_PATHS only then.
+const UNLISTED_PATHS = new Set(['sub-processors']);
+
 function routeConfigPaths(): string[] {
   return routes
     .map((r) => r.path)
-    .filter((path): path is string => typeof path === 'string' && !RESOURCE_ROUTE_PATHS.has(path))
+    .filter(
+      (path): path is string =>
+        typeof path === 'string' && !RESOURCE_ROUTE_PATHS.has(path) && !UNLISTED_PATHS.has(path)
+    )
     .map((path) => `/${path}`);
 }
 
