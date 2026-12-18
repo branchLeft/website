@@ -35,11 +35,20 @@
 /NOTICE.md                            @branchLeft/branchleft-admin
 /README.md                            @branchLeft/branchleft-admin
 
-# 3. Reader-facing page files and the label text they render. Route modules
-# only (*.tsx directly under app/routes/): the route tests beside them are
-# released. social-links.ts holds the link labels readers see.
-# Added after website#247, where a page went out without an owner.
-/app/routes/*.tsx                     @branchLeft/branchleft-admin
+# 3. Reader-facing page files, and the components and lib modules that hold
+# the copy readers see. Added after website#247, where a page went out without
+# an owner. Named, not globbed: route files with no copy (logo-svg, sitemap-xml,
+# theme, moved, not-found) and the route tests stay released. A new page file
+# under app/routes/ must be added here by name.
+/app/routes/bespoke.tsx               @branchLeft/branchleft-admin
+/app/routes/contact.tsx               @branchLeft/branchleft-admin
+/app/routes/publicpress.tsx           @branchLeft/branchleft-admin
+/app/components/values.ts             @branchLeft/branchleft-admin
+/app/components/Footer.tsx            @branchLeft/branchleft-admin
+/app/components/NavBar.tsx            @branchLeft/branchleft-admin
+/app/components/Avenues.tsx           @branchLeft/branchleft-admin
+/app/components/LegalSection.tsx      @branchLeft/branchleft-admin
+/app/lib/meta.ts                      @branchLeft/branchleft-admin
 /app/lib/social-links.ts              @branchLeft/branchleft-admin
 
 # Standards template lines (SYNC-1): these seven stay the final lines of this file.

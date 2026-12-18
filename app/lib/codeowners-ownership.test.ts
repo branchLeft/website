@@ -101,6 +101,14 @@ const OWNED: ReadonlyArray<readonly [string, string]> = [
   ['app/routes/home.tsx', '8: marketing prose'],
   ['app/routes/contact.tsx', '8: page copy (added with the reader-facing rule)'],
   ['app/lib/social-links.ts', '8: link labels readers see (added with the reader-facing rule)'],
+  ['app/routes/bespoke.tsx', '8: page copy (added with the reader-facing rule)'],
+  ['app/routes/publicpress.tsx', '8: page copy (added with the reader-facing rule)'],
+  ['app/components/values.ts', '8: values copy shown on /about and home'],
+  ['app/components/Footer.tsx', '8: footer copyright and link labels'],
+  ['app/components/NavBar.tsx', '8: navigation labels readers see'],
+  ['app/components/Avenues.tsx', '8: avenue copy shown on home'],
+  ['app/components/LegalSection.tsx', '8: legal page section heading'],
+  ['app/lib/meta.ts', '8: default alt text readers and crawlers see'],
 ];
 
 // One path per released class, and the paths that matched by name only.
@@ -122,6 +130,13 @@ const UNOWNED: ReadonlyArray<readonly [string, string]> = [
   ['app/lib/sendContactEmail.server.ts', 'released'],
   ['app/routes.ts', 'released: route table'],
   ['app/components/Button.tsx', 'released: components'],
+  ['app/routes/logo-svg.tsx', 'released: renders the logo, no copy'],
+  ['app/routes/sitemap-xml.tsx', 'released: sitemap generator, no copy'],
+  ['app/routes/theme.tsx', 'released: theme cookie action, no copy'],
+  ['app/routes/moved.tsx', 'released: redirect, no copy'],
+  ['app/routes/not-found.tsx', 'released: 404 renders nothing'],
+  ['app/routes/contact.test.ts', 'released: route test'],
+  ['app/lib/page-paths.ts', 'released: path list, no copy'],
   ['public/robots.txt', 'released: public files'],
   ['.github/dependabot.yml', 'released: update settings'],
   ['pnpm-lock.yaml', 'lockfile'],
