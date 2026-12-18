@@ -26,10 +26,17 @@ describe('SUBPROCESSORS', () => {
     expect(names.some((name) => name.includes('healthchecks'))).toBe(false);
   });
 
-  it('states OVHcloud as London with its transfer basis being confirmed', () => {
+  it('states OVHcloud as London and says where each backup copy is held', () => {
     const ovh = SUBPROCESSORS.find((entry) => entry.id === 'ovhcloud');
     expect(ovh?.location).toEqual(stated('London, United Kingdom'));
-    expect(ovh?.notes.join(' ')).toContain('being confirmed');
+    expect(ovh?.notes.join(' ')).toContain('United Kingdom');
+    expect(ovh?.notes.join(' ')).toContain('European Union');
+  });
+
+  it('never states a legal basis or a court case on the page', () => {
+    const everything = JSON.stringify(SUBPROCESSORS).toLowerCase();
+    expect(everything).not.toContain('production-order');
+    expect(everything).not.toContain('transfer basis');
   });
 
   it('leaves Sweego location as being confirmed, never a stated place', () => {

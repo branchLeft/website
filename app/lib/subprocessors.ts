@@ -56,8 +56,7 @@ export const SUBPROCESSORS: readonly SubProcessor[] = [
     data: 'Once in use: encrypted database dumps, copies of media files, and branchLeft document storage.',
     location: stated('London, United Kingdom'),
     notes: [
-      'Transfer basis for sending EU-hosted data to this UK location: being confirmed.',
-      "An unresolved Ontario production-order ruling against OVHcloud's French parent is a standing data-sovereignty risk against this same account, for as long as OVHcloud's pending appeal has not succeeded.",
+      'This is the second copy of backups, held in the United Kingdom. The first copy is held with Hetzner, in the European Union.',
     ],
   },
   {
