@@ -99,6 +99,8 @@ const OWNED: ReadonlyArray<readonly [string, string]> = [
   ['LICENSE', '8: legal text'],
   ['README.md', '8: top-level doc for other people'],
   ['app/routes/home.tsx', '8: marketing prose'],
+  ['app/routes/contact.tsx', '8: page copy (added with the reader-facing rule)'],
+  ['app/lib/social-links.ts', '8: link labels readers see (added with the reader-facing rule)'],
 ];
 
 // One path per released class, and the paths that matched by name only.

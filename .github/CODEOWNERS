@@ -35,6 +35,13 @@
 /NOTICE.md                            @branchLeft/branchleft-admin
 /README.md                            @branchLeft/branchleft-admin
 
+# 3. Reader-facing page files and the label text they render. Route modules
+# only (*.tsx directly under app/routes/): the route tests beside them are
+# released. social-links.ts holds the link labels readers see.
+# Added after website#247, where a page went out without an owner.
+/app/routes/*.tsx                     @branchLeft/branchleft-admin
+/app/lib/social-links.ts              @branchLeft/branchleft-admin
+
 # Standards template lines (SYNC-1): these seven stay the final lines of this file.
 # No /.github/ catch-all: it would own dependabot.yml, which is released.
 /.standardsignore        @branchLeft/branchleft-admin
