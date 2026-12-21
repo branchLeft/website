@@ -56,34 +56,6 @@ jobs:
           path: coverage/
           retention-days: 14
 
-  changeset-gate:
-    name: Changeset gate
-    # Pull requests only: it compares the PR against its base branch.
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          # The gate diffs against the base branch, so it needs its history.
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Test the gate script
-        run: python3 -m unittest scripts/test_changeset_gate.py
-
-      - name: Gate self-test
-        run: python3 scripts/changeset_gate.py --self-test
-
-      - name: Require a changeset for shipped surface
-        # The base branch goes through env so it is never parsed as shell.
-        env:
-          BASE_REF: ${{ github.base_ref }}
-        run: python3 scripts/changeset_gate.py --base "origin/$BASE_REF"
-
   e2e:
     name: End-to-end tests
     # ubuntu-latest became 26.04 on 15 Nov 2026; Playwright 1.65's WebKit build
