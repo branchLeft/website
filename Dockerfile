@@ -17,8 +17,8 @@ RUN PNPM_VERSION=$(node -p "const p=require('./package.json').packageManager; if
 # pnpm refuses to expand ${NODE_AUTH_TOKEN} from a project-level .npmrc (it's
 # committed to this public repo, so pnpm won't trust env expansion there —
 # see the warning at https://pnpm.io/npmrc). Put the auth line in the user
-# config instead, exactly as CLAUDE.md instructs contributors to for local
-# dev. Only the literal placeholder is written to this layer, never the token.
+# config instead, as .npmrc describes for local development. Only the literal
+# placeholder is written to this layer, never the token.
 RUN echo '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' >> /root/.npmrc
 RUN --mount=type=secret,id=node_auth_token \
     NODE_AUTH_TOKEN=$(cat /run/secrets/node_auth_token) pnpm install --frozen-lockfile

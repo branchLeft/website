@@ -15,12 +15,12 @@ Pre-commit runs prettier through pnpm. Commit with Node 26.5.0 (`.nvmrc`) first 
 ## Routing
 
 - Framework Mode with SSR on (`ssr: true`). Do not set `ssr: false`, add SPA mode or introduce RSC APIs.
-- Routes are declared in `app/routes.ts` with `route()`, `index()`, `layout()`, `prefix()`. No `flatRoutes`. Each route is one file under `app/routes/` and exports `meta()`.
-- Pre-rendering is opt-in: add a route to the `prerender` array in `react-router.config.ts`, only for routes with no dynamic data.
+- Routes are declared in `app/routes.ts` with `route()`, `index()`, `layout()`, `prefix()`. No `flatRoutes`. Each page route is one file under `app/routes/` and exports `meta()`. Resource routes (`logo-svg`, `sitemap-xml`, `theme`) and `moved`, `not-found` do not.
+- Pre-rendering is off: `react-router.config.ts` has no `prerender` key, and prerendered pages would lack the CSP, HSTS and X-Frame-Options headers.
 
 ## Infrastructure
 
-Production runs on the Hetzner estate. CI deploys `deploy/compose.yml` to `app1` over SSH, behind the shared Caddy edge on `edge1`. Host bootstrap: `deploy/RUNBOOK-app1-website.md`. Adding a site to the edge: `shared-infra/hetzner/RUNBOOK-edge.md` §11.
+Production runs on the Hetzner estate behind the shared Caddy edge on `edge1`. CI pins the image digest on `app1` over SSH, and the `website_app1` role in `shared-infra` delivers `deploy/compose.yml` and the env file. Host bootstrap: `deploy/RUNBOOK-app1-website.md`. Adding a site to the edge: `shared-infra/hetzner/RUNBOOK-edge.md` §11.
 
 The `deploy` job in `.github/workflows/ci.yml` pushes to `ghcr.io/branchleft/website` and pins app1 to the digest with `branchleft-deploy`. A merge to `main` is the production deploy. The pinned reference lives only on the host, in `/etc/branchleft/website.image.env`.
 
