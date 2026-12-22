@@ -8,6 +8,7 @@ Create `.changeset/<slug>.md`, with any slug not already taken:
 ---
 bump: minor
 ---
+
 One line saying what a reader sees change.
 ```
 
