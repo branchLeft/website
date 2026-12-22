@@ -61,7 +61,7 @@ export const MIN_SUBMIT_DELAY_MS = 1500;
 
 // Per-IP submission rate limit. Deliberately simple and in-memory (a `Map`
 // with timestamps, pruned lazily) rather than a new infra dependency like
-// Redis. See the module-level comment above for the multi-instance caveat.
+// Redis. Each app process keeps its own count, so the limit is per instance.
 export const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 export const RATE_LIMIT_MAX_SUBMISSIONS = 5;
 

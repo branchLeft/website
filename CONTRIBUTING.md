@@ -19,12 +19,12 @@ cp .env.example .env   # fill in any values you need locally
 
 ## Checks CI runs on every PR
 
-These are exactly what [.github/workflows/ci.yml](.github/workflows/ci.yml) runs — matching them locally means no surprises:
+These are the typecheck and test steps [.github/workflows/ci.yml](.github/workflows/ci.yml) runs. `ci.yml` also runs pre-commit, the Docker build, the Compose smoke test and attestation verification:
 
 ```bash
 pnpm typecheck            # react-router typegen + tsc
 pnpm test:unit --run --coverage
-pnpm test:e2e              # Playwright + axe-core; requires: pnpm exec playwright install --with-deps chromium
+pnpm test:e2e              # Playwright + axe-core; requires: pnpm exec playwright install --with-deps chromium webkit
 ```
 
 ## Pre-commit hooks
@@ -40,8 +40,8 @@ If a hook fails, it usually auto-fixes the issue (Prettier, whitespace) — re-s
 
 ## Accessibility
 
-Every route needs a Playwright test asserting zero axe violations — see `CLAUDE.md` → Testing. Accessibility failures block merge; this isn't optional.
+Every route needs a Playwright test asserting zero axe violations — see `CLAUDE.md` → Code and Tests. Accessibility failures block merge; this isn't optional.
 
 ## Content & copy
 
-Don't write real prose on the user's behalf in route changes — use placeholder tokens (see `CLAUDE.md` → Project Conventions → Content & Copy). This mainly affects internal changes; external contributors fixing bugs or behavior won't usually touch copy.
+Don't write real prose on the user's behalf in route changes — use placeholder tokens (see `CLAUDE.md` → Content and Copy). This mainly affects internal changes; external contributors fixing bugs or behavior won't usually touch copy.
