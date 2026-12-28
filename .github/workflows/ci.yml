@@ -232,7 +232,7 @@ jobs:
       # First, so an older run that waited for a runner stops before the
       # image push moves `latest`.
       - name: Refuse to deploy over a newer commit
-        uses: branchLeft/github-workflows/.github/actions/deploy-order@10aac6854fc004c2da9699eefa801ceca4259887 # v2.7.0
+        uses: branchLeft/github-workflows/.github/actions/deploy-order@69b39a6faf679eb22ad4204415994a258373ab96 # v2.7.0
         with:
           job-name: 'Build, push & deploy'
 
