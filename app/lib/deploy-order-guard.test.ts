@@ -66,7 +66,8 @@ function guardProblems(source: string, job: string): string[] {
     problems.push(`job "${job}": the deploy-order step is not its first step`);
   }
   const uses = step.find((line) => /^ {8}uses: /.test(line))?.trim() ?? '';
-  if (!USES.test(uses)) problems.push(`job "${job}": the deploy-order step is not pinned by commit`);
+  if (!USES.test(uses))
+    problems.push(`job "${job}": the deploy-order step is not pinned by commit`);
   if (input(step, 'job-name') !== displayName) {
     problems.push(`job "${job}": job-name does not equal its name "${displayName}"`);
   }
