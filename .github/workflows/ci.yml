@@ -202,14 +202,20 @@ jobs:
     runs-on: ubuntu-latest
     needs: [checks, e2e]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # queue: max keeps every waiting run. By default an older run that
+    # arrives late cancels a newer one still waiting, so the newest commit
+    # could be dropped before it deploys.
     concurrency:
       group: website-production-deploy
       cancel-in-progress: false
+      queue: max
     # packages: write is scoped to this job alone, on the one trigger that
     # ever runs it -- a PR build must never sit in the same permissions block
     # as a publish credential (mailgun-shim-image.yml's reasoning, copied
-    # here verbatim).
+    # here verbatim). actions: read lets deploy-order read this workflow's
+    # runs; it is read-only.
     permissions:
+      actions: read
       contents: read
       packages: write
       id-token: write
@@ -223,6 +229,13 @@ jobs:
       IMAGE_TAG: ${{ github.sha }}
 
     steps:
+      # First, so an older run that waited for a runner stops before the
+      # image push moves `latest`.
+      - name: Refuse to deploy over a newer commit
+        uses: branchLeft/github-workflows/.github/actions/deploy-order@10aac6854fc004c2da9699eefa801ceca4259887 # v2.7.0
+        with:
+          job-name: 'Build, push & deploy'
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
