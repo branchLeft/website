@@ -72,6 +72,11 @@ describe('website deploy attestation', () => {
     expect(firstSshAt).toBeGreaterThanOrEqual(0);
   });
 
+  it('grants the deploy job packages: write, because its attest step pushes the bundle to the registry', () => {
+    expect(source).toMatch(/^ {2}deploy:[\s\S]*?^ {6}packages: write$/m);
+    expect(source).not.toMatch(/^ {2}deploy:[\s\S]*?^ {6}packages: read$/m);
+  });
+
   it('attests and verifies the digest before any step that touches ssh', () => {
     expect(attestAt).toBeLessThan(firstSshAt);
   });
