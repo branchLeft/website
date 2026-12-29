@@ -93,6 +93,9 @@ inputs. Only the `deploy` job runs: it builds and pushes that commit's image, mo
 `latest` to it, attests it and pins `app1` to its digest. With `allow-older-commit` left
 false, the dispatch deploys only the head of `main`.
 
+The dispatch refuses a commit whose typecheck and end-to-end jobs did not both succeed on
+its own push to `main`, whatever the flag says.
+
 The attestation of a rolled-back image names the head of `main`, the commit the run started
 from. The commit it was built from is its image tag.
 

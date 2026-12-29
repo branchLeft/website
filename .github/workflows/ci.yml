@@ -32,7 +32,8 @@ jobs:
   checks:
     name: Typecheck, Pre-commit & Coverage
     runs-on: ubuntu-latest
-    # Not run by a dispatch: a rollback deploys a commit that passed these on its own push.
+    # Not run by a dispatch: the deploy job refuses a named commit that did not pass these
+    # on its own push to main.
     if: github.event_name != 'workflow_dispatch'
     # Observed 0.77-1.1min over the last 20 successful runs (p95 1.08min).
     timeout-minutes: 15
@@ -266,6 +267,31 @@ jobs:
           job-name: 'Build, push & deploy'
           commit: ${{ inputs.commit }}
           allow-older-commit: ${{ inputs.allow-older-commit }}
+
+      # A dispatch runs no checks of its own, so the named commit must have passed them on
+      # its own push to main. Failed, unfinished and missing checks are all refused, with or
+      # without allow-older-commit. The names are those of the checks and e2e jobs.
+      - name: Refuse a commit that did not pass its checks on main
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          api="repos/$GITHUB_REPOSITORY/actions"
+          runs=$(gh api "$api/workflows/ci.yml/runs?head_sha=$COMMIT&event=push&branch=main&per_page=100" \
+            --jq '.workflow_runs[].id')
+          for run in $runs; do
+            passed=$(gh api "$api/runs/$run/jobs?filter=latest&per_page=100" --jq '
+              [.jobs[] | select(.conclusion == "success") | .name
+                | select(. == "Typecheck, Pre-commit & Coverage" or . == "End-to-end tests")]
+              | unique | length')
+            if [ "$passed" = 2 ]; then
+              echo "$COMMIT passed its checks on main in run $run"
+              exit 0
+            fi
+          done
+          echo "::error::$COMMIT has no push run on main in which both required checks passed"
+          exit 1
 
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

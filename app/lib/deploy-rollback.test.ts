@@ -10,6 +10,7 @@ import { ciJobBlock, ciStepBlock, readRepoFile } from './test-helpers/repo-text'
 const WORKFLOW_PATH = '.github/workflows/ci.yml';
 const DEPLOY_JOB = 'deploy';
 const DEPLOY_ORDER_STEP = 'Refuse to deploy over a newer commit';
+const PASSED_STEP = 'Refuse a commit that did not pass its checks on main';
 const CHECKOUT_REF = 'ref: ${{ inputs.commit || github.sha }}';
 const COMMIT_WITH = 'commit: ${{ inputs.commit }}';
 const ALLOW_WITH = 'allow-older-commit: ${{ inputs.allow-older-commit }}';
@@ -99,6 +100,33 @@ function deployProblems(source: string): string[] {
   for (const line of [COMMIT_WITH, ALLOW_WITH]) {
     if (!step.includes(line)) problems.push(`the deploy-order step lacks "${line}"`);
   }
+  const at = (name: string) => job.findIndex((line) => line === `      - name: ${name}`);
+  const passed = at(PASSED_STEP);
+  if (passed === -1 || passed > at('Checkout')) {
+    problems.push('nothing before the checkout asks whether the named commit passed its checks');
+    return problems;
+  }
+  const guard = ciStepBlock(job, PASSED_STEP).map((line) => line.trim());
+  for (const line of [
+    "if: github.event_name == 'workflow_dispatch'",
+    'COMMIT: ${{ inputs.commit }}',
+    'if [ "$passed" = 2 ]; then',
+    'exit 1',
+  ]) {
+    if (!guard.includes(line)) problems.push(`the passed-checks step lacks "${line}"`);
+  }
+  for (const text of ['head_sha=$COMMIT&event=push&branch=main', '.conclusion == "success"']) {
+    if (!guard.join('\n').includes(text)) {
+      problems.push(`the passed-checks step lacks "${text}"`);
+    }
+  }
+  for (const needed of ['checks', 'e2e']) {
+    const name = ciJobBlock(source, needed)?.find((line) => line.startsWith('    name: '));
+    const quoted = `"${name?.replace('    name: ', '')}"`;
+    if (!guard.join('\n').includes(quoted)) {
+      problems.push(`the passed-checks step does not ask for the ${needed} job`);
+    }
+  }
   return problems;
 }
 
@@ -170,6 +198,22 @@ describe('ci.yml can deploy a named commit on main by dispatch', () => {
     const sabotaged = workflow.replace(`          ${COMMIT_WITH}\n`, '');
     expect(sabotaged).not.toBe(workflow);
     expect(deployProblems(sabotaged).join('\n')).toContain(COMMIT_WITH);
+  });
+
+  it('names the problem when the named commit need not have passed its checks', () => {
+    const removed = workflow.replace(`      - name: ${PASSED_STEP}\n`, '      - name: Other\n');
+    expect(removed).not.toBe(workflow);
+    expect(deployProblems(removed)).toContain(
+      'nothing before the checkout asks whether the named commit passed its checks'
+    );
+    const anyResult = workflow.replace('select(.conclusion == "success") | ', '');
+    expect(anyResult).not.toBe(workflow);
+    expect(deployProblems(anyResult).join('\n')).toContain('.conclusion == "success"');
+    const renamed = workflow.replace('    name: End-to-end tests\n', '    name: Browser tests\n');
+    expect(renamed).not.toBe(workflow);
+    expect(deployProblems(renamed)).toContain(
+      'the passed-checks step does not ask for the e2e job'
+    );
   });
 
   it('names the problem when an input is interpolated into a run script', () => {
