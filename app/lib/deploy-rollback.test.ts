@@ -16,7 +16,7 @@ const ALLOW_WITH = 'allow-older-commit: ${{ inputs.allow-older-commit }}';
 // The only runs of the deploy job: a push to main after checks and e2e pass, or a dispatch
 // from main that skipped both. Anything else, including a pull request, is refused.
 const DEPLOY_IF =
-  "always() && github.ref == 'refs/heads/main' && ((github.event_name == 'push' && needs.checks.result == 'success' && needs.e2e.result == 'success') || (github.event_name == 'workflow_dispatch' && needs.checks.result == 'skipped' && needs.e2e.result == 'skipped'))";
+  "!cancelled() && github.ref == 'refs/heads/main' && ((github.event_name == 'push' && needs.checks.result == 'success' && needs.e2e.result == 'success') || (github.event_name == 'workflow_dispatch' && needs.checks.result == 'skipped' && needs.e2e.result == 'skipped'))";
 
 const workflow = readRepoFile(WORKFLOW_PATH);
 
@@ -153,6 +153,17 @@ describe('ci.yml can deploy a named commit on main by dispatch', () => {
     const sabotaged = workflow.replace(CHECKOUT_REF, 'ref: ${{ github.sha }}');
     expect(sabotaged).not.toBe(workflow);
     expect(deployProblems(sabotaged)).toContain('a deploy checkout uses ref: ${{ github.sha }}');
+  });
+
+  it('names the problem when a cancelled run would still deploy', () => {
+    const sabotaged = workflow.replace(
+      '      !cancelled() && github.ref',
+      '      always() && github.ref',
+    );
+    expect(sabotaged).not.toBe(workflow);
+    expect(deployProblems(sabotaged)).toContain(
+      'the deploy condition is not a push to main or a dispatch from main',
+    );
   });
 
   it('names the problem when an input does not reach the deploy-order action', () => {

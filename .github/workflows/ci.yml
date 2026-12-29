@@ -222,10 +222,10 @@ jobs:
     runs-on: ubuntu-latest
     needs: [checks, e2e]
     # A push deploys once checks and e2e succeed. A dispatch from main skips both (they
-    # are not run by a dispatch), and deploys the named commit. Any needed job that
-    # failed or was cancelled stops the deploy.
+    # are not run by a dispatch), and deploys the named commit. A needed job that
+    # failed, or a cancelled run, stops the deploy.
     if: >-
-      always() && github.ref == 'refs/heads/main' &&
+      !cancelled() && github.ref == 'refs/heads/main' &&
       ((github.event_name == 'push' && needs.checks.result == 'success' && needs.e2e.result == 'success') ||
       (github.event_name == 'workflow_dispatch' && needs.checks.result == 'skipped' && needs.e2e.result == 'skipped'))
     # queue: max keeps every waiting run. By default an older run that
