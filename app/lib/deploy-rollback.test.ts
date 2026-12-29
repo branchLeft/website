@@ -8,7 +8,7 @@ import { ciJobBlock, ciStepBlock, readRepoFile } from './test-helpers/repo-text'
 // deploy job is the only job a dispatch runs. The workflow is read as text, the way
 // deploy-order-guard.test.ts reads it.
 const WORKFLOW_PATH = '.github/workflows/ci.yml';
-const DEPLOY_JOB = 'deploy';
+const DEPLOY_JOB = 'build';
 const DEPLOY_ORDER_STEP = 'Refuse to deploy over a newer commit';
 const PASSED_STEP = 'Refuse a commit that did not pass its checks on main';
 const CHECKOUT_REF = 'ref: ${{ inputs.commit || github.sha }}';
