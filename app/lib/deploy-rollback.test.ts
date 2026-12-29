@@ -163,8 +163,8 @@ describe('ci.yml can deploy a named commit on main by dispatch', () => {
 
   it('names the problem when an input is interpolated into a run script', () => {
     const sabotaged = workflow.replace(
-      '          status=$(gh api',
-      '          echo ${{ inputs.commit }}\n          status=$(gh api',
+      '        run: |\n',
+      '        run: |\n          echo ${{ inputs.commit }}\n',
     );
     expect(sabotaged).not.toBe(workflow);
     expect(runScriptLines(sabotaged).some((line) => line.includes('inputs.'))).toBe(true);

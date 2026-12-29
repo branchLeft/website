@@ -90,8 +90,12 @@ gh workflow run ci.yml --ref main -f commit=<SHA> -f allow-older-commit=true
 
 or use the Run workflow button on the CI workflow, with `main` selected and the same two
 inputs. Only the `deploy` job runs: it builds and pushes that commit's image, moves
-`latest` to it, attests it and pins `app1` to its digest. Leave `allow-older-commit`
-false and the dispatch deploys only a commit at or after the head of `main`.
+`latest` to it, attests it and pins `app1` to its digest. With `allow-older-commit` left
+false, the dispatch deploys only the head of `main`.
+
+A rollback does not last by itself. A deploy of `main`'s head that is still waiting, or is
+re-run later, puts the rolled-back change back. Reject or cancel any waiting deploy first,
+do not re-run one afterwards, and revert the change on `main` before the next merge.
 
 ## 4. Verify
 

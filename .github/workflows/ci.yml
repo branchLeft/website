@@ -261,33 +261,11 @@ jobs:
       # image push moves `latest`. A dispatch's commit and flag are passed through; a push
       # passes empty values, which the action reads as today's check.
       - name: Refuse to deploy over a newer commit
-        uses: branchLeft/github-workflows/.github/actions/deploy-order@69b39a6faf679eb22ad4204415994a258373ab96 # v2.7.0
+        uses: branchLeft/github-workflows/.github/actions/deploy-order@4bbbbeeada6e53a61c1893d0e366891140eca0ac # v2.9.0
         with:
           job-name: 'Build, push & deploy'
           commit: ${{ inputs.commit }}
           allow-older-commit: ${{ inputs.allow-older-commit }}
-
-      # Refuses a dispatched commit that is not on main, before anything from it is
-      # checked out. It reads the commit through the API and runs none of its code. The
-      # inputs go through env, never into the script.
-      - name: Refuse a commit that is not on main
-        if: github.event_name == 'workflow_dispatch'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          COMMIT: ${{ inputs.commit }}
-        run: |
-          if ! printf '%s' "$COMMIT" | grep -Eq '^[0-9a-f]{40}$'; then
-            echo "::error::the commit must be a full 40-character lowercase sha" >&2
-            exit 1
-          fi
-          status=$(gh api "repos/${GITHUB_REPOSITORY}/compare/main...${COMMIT}" --jq .status)
-          case "$status" in
-            identical | behind) echo "deploying $COMMIT, which is on main" ;;
-            *)
-              echo "::error::$COMMIT is not on main (compare status: $status); nothing was deployed" >&2
-              exit 1
-              ;;
-          esac
 
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
