@@ -79,6 +79,20 @@ sudo -n /usr/local/sbin/branchleft-deploy website ghcr.io/branchleft/website@<DI
 
 Expect `branchleft-deploy: website now pinned to ghcr.io/branchleft/website@<DIGEST>`.
 
+### Roll back to an older commit
+
+A push to `main` deploys its head. To put an older commit on `app1`, dispatch the
+same workflow from `main` with the full sha of a commit that is on `main`:
+
+```bash
+gh workflow run ci.yml --ref main -f commit=<SHA> -f allow-older-commit=true
+```
+
+or use the Run workflow button on the CI workflow, with `main` selected and the same two
+inputs. Only the `deploy` job runs: it builds and pushes that commit's image, moves
+`latest` to it, attests it and pins `app1` to its digest. Leave `allow-older-commit`
+false and the dispatch deploys only a commit at or after the head of `main`.
+
 ## 4. Verify
 
 On the host:
