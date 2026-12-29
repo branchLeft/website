@@ -85,6 +85,20 @@ describe('website deploy attestation', () => {
     expect(source).toMatch(/^ {2}deploy:[\s\S]*?^ {4}needs: \[build, scan\]$/m);
   });
 
+  it('gates deploy on a successful build and a successful scan, with no way around either', () => {
+    const condition = jobs().get(DEPLOY_JOB)?.find((line) => /^ {4}if: /.test(line));
+    expect(condition).toBe(
+      "    if: ${{ !cancelled() && needs.build.result == 'success' && needs.scan.result == 'success' }}"
+    );
+  });
+
+  it('scans the digest that build pushed, so the scan gates the image that deploy pins', () => {
+    const scanJob = allJobs.get('scan') ?? [];
+    expect(scanJob.join('\n')).toContain(
+      'image: ghcr.io/branchleft/website@${{ needs.build.outputs.digest }}'
+    );
+  });
+
   it('uses the shared action pinned by full commit sha, once', () => {
     const uses = deploySteps.filter((step) =>
       ATTEST_ACTION.test(/^ {8}uses:\s*(\S+)/m.exec(step)?.[1] ?? '')
