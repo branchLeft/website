@@ -86,7 +86,9 @@ describe('website deploy attestation', () => {
   });
 
   it('gates deploy on a successful build and a successful scan, with no way around either', () => {
-    const condition = jobs().get(DEPLOY_JOB)?.find((line) => /^ {4}if: /.test(line));
+    const condition = jobs()
+      .get(DEPLOY_JOB)
+      ?.find((line) => /^ {4}if: /.test(line));
     expect(condition).toBe(
       "    if: ${{ !cancelled() && needs.build.result == 'success' && needs.scan.result == 'success' }}"
     );
