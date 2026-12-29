@@ -104,12 +104,12 @@ function deployProblems(source: string): string[] {
 
 describe('ci.yml can deploy a named commit on main by dispatch', () => {
   it('declares workflow_dispatch with a required commit and a flag that defaults to false', () => {
-    expect(workflow).toMatch(/^  workflow_dispatch:$/m);
+    expect(workflow).toMatch(/^ {2}workflow_dispatch:$/m);
     expect(dispatchInput(workflow, 'commit')).toEqual(
-      expect.arrayContaining(['required: true', 'type: string']),
+      expect.arrayContaining(['required: true', 'type: string'])
     );
     expect(dispatchInput(workflow, 'allow-older-commit')).toEqual(
-      expect.arrayContaining(['default: false', 'type: boolean']),
+      expect.arrayContaining(['default: false', 'type: boolean'])
     );
   });
 
@@ -158,11 +158,11 @@ describe('ci.yml can deploy a named commit on main by dispatch', () => {
   it('names the problem when a cancelled run would still deploy', () => {
     const sabotaged = workflow.replace(
       '      !cancelled() && github.ref',
-      '      always() && github.ref',
+      '      always() && github.ref'
     );
     expect(sabotaged).not.toBe(workflow);
     expect(deployProblems(sabotaged)).toContain(
-      'the deploy condition is not a push to main or a dispatch from main',
+      'the deploy condition is not a push to main or a dispatch from main'
     );
   });
 
@@ -175,7 +175,7 @@ describe('ci.yml can deploy a named commit on main by dispatch', () => {
   it('names the problem when an input is interpolated into a run script', () => {
     const sabotaged = workflow.replace(
       '        run: |\n',
-      '        run: |\n          echo ${{ inputs.commit }}\n',
+      '        run: |\n          echo ${{ inputs.commit }}\n'
     );
     expect(sabotaged).not.toBe(workflow);
     expect(runScriptLines(sabotaged).some((line) => line.includes('inputs.'))).toBe(true);
