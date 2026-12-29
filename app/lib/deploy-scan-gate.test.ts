@@ -71,16 +71,12 @@ describe('website image scan gates the attest and deploy job', () => {
   });
 
   it('is red when deploy no longer requires scan to succeed', () => {
-    const sabotaged = replaced(workflow, DEPLOY_IF, "if: ${{ !cancelled() }}");
+    const sabotaged = replaced(workflow, DEPLOY_IF, 'if: ${{ !cancelled() }}');
     expect(scanGateProblems(sabotaged).join('\n')).toContain('does not require');
   });
 
   it('is red when scan checks a digest other than the one build pushed', () => {
-    const sabotaged = replaced(
-      workflow,
-      SCAN_IMAGE,
-      'image: ghcr.io/branchleft/website:latest'
-    );
+    const sabotaged = replaced(workflow, SCAN_IMAGE, 'image: ghcr.io/branchleft/website:latest');
     expect(scanGateProblems(sabotaged).join('\n')).toContain('does not scan the digest');
   });
 });
