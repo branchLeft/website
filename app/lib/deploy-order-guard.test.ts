@@ -83,9 +83,7 @@ function guardProblems(source: string, job: string): string[] {
 function withoutStep(source: string, name: string, job: string): string {
   const lines = source.split('\n');
   const jobAt = lines.findIndex((line) => line === `  ${job}:`);
-  const start = lines.findIndex(
-    (line, i) => i > jobAt && line === `      - name: ${name}`
-  );
+  const start = lines.findIndex((line, i) => i > jobAt && line === `      - name: ${name}`);
   let end = start + 1;
   while (end < lines.length && !/^ {6}- /.test(lines[end]) && !/^ {2}\S/.test(lines[end])) end++;
   return [...lines.slice(0, start), ...lines.slice(end)].join('\n');
