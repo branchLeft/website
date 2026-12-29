@@ -366,12 +366,12 @@ jobs:
       group: website-production-deploy
       cancel-in-progress: false
       queue: max
-    # id-token and attestations: write are for the attest step alone. Nothing
-    # here pushes an image, so packages is read-only.
+    # id-token and attestations: write are for the attest step alone.
+    # packages: write is for the attest step, which pushes its bundle to ghcr.io.
     permissions:
       actions: read
       contents: read
-      packages: read
+      packages: write
       id-token: write
       attestations: write
     timeout-minutes: 15
