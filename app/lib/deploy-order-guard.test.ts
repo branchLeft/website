@@ -9,7 +9,7 @@ import { ciJobBlock, readRepoFile } from './test-helpers/repo-text';
 // push moves `latest`. The workflow is read as text, the way deploy-attestation.test.ts
 // reads it.
 const WORKFLOW_PATH = '.github/workflows/ci.yml';
-const DEPLOY_JOB = 'deploy';
+const DEPLOY_JOB = 'build';
 const STEP_NAME = 'Refuse to deploy over a newer commit';
 const USES =
   /^uses: branchLeft\/github-workflows\/\.github\/actions\/deploy-order@[0-9a-f]{40} # v\d+\.\d+\.\d+$/;
