@@ -5,6 +5,20 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # A deliberate deploy of a named commit on main, for a rollback. Runs the deploy job
+  # only, and only from main. Run it with `gh workflow run ci.yml --ref main -f commit=<sha>
+  # -f allow-older-commit=true`, or from the Actions tab's Run workflow button.
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Full sha of the commit on main to deploy.
+        required: true
+        type: string
+      allow-older-commit:
+        description: Allow a commit older than the head of main (a rollback).
+        required: false
+        default: false
+        type: boolean
 
 # No id-token: write at the workflow level any more -- nothing in this
 # workflow federates to an external cloud. Production deploys pin a GHCR image digest onto
@@ -18,6 +32,9 @@ jobs:
   checks:
     name: Typecheck, Pre-commit & Coverage
     runs-on: ubuntu-latest
+    # Not run by a dispatch: the deploy job refuses a named commit that did not pass these
+    # on its own push to main.
+    if: github.event_name != 'workflow_dispatch'
     # Observed 0.77-1.1min over the last 20 successful runs (p95 1.08min).
     timeout-minutes: 15
 
@@ -90,6 +107,7 @@ jobs:
     # needs libicudata.so.74 (24.04) and fails to launch there. Move back to
     # ubuntu-latest once Playwright ships a WebKit build for 26.04.
     runs-on: ubuntu-24.04
+    if: github.event_name != 'workflow_dispatch'
     # Observed 2.05-2.72min over the last 20 successful runs (p95 2.55min).
     # 20, not 15: the install-deps retry budget is 1035s (see the composite).
     timeout-minutes: 20
@@ -122,6 +140,7 @@ jobs:
   docker-build:
     name: docker build (website)
     runs-on: ubuntu-latest
+    if: github.event_name != 'workflow_dispatch'
     # Build-only, no credentials -- proves the Dockerfile still builds on
     # every PR and on push, mirroring ghost-platform's mailgun-shim-image.yml
     # split of a credential-free build job and a separate push-and-deploy job.
@@ -143,6 +162,7 @@ jobs:
   compose-smoke:
     name: Compose runtime smoke
     runs-on: ubuntu-latest
+    if: github.event_name != 'workflow_dispatch'
     # Starts deploy/compose.yml against the image built here, then checks the
     # app answers, a failed contact send reaches the shared counter volume and
     # the metrics service reads it back. Dummy SMTP values: the send is meant
@@ -175,6 +195,7 @@ jobs:
   verify-package-attestations:
     name: Verify package attestations
     runs-on: ubuntu-latest
+    if: github.event_name != 'workflow_dispatch'
     # Not yet observed: set from the first run's duration with headroom.
     timeout-minutes: 10
     # Exactly what the action needs: contents to read the lockfile, packages
@@ -201,7 +222,13 @@ jobs:
     name: Build, push & deploy
     runs-on: ubuntu-latest
     needs: [checks, e2e]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # A push deploys once checks and e2e succeed. A dispatch from main skips both (they
+    # are not run by a dispatch), and deploys the named commit. A needed job that
+    # failed, or a cancelled run, stops the deploy.
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'push' && needs.checks.result == 'success' && needs.e2e.result == 'success') ||
+      (github.event_name == 'workflow_dispatch' && needs.checks.result == 'skipped' && needs.e2e.result == 'skipped'))
     # queue: max keeps every waiting run. By default an older run that
     # arrives late cancels a newer one still waiting, so the newest commit
     # could be dropped before it deploys.
@@ -226,19 +253,50 @@ jobs:
     timeout-minutes: 15
     env:
       IMAGE: ghcr.io/branchleft/website
-      IMAGE_TAG: ${{ github.sha }}
+      # The commit really deployed: the named one on a dispatch, else this run's.
+      # Tags the image and every record of it, so `latest` moves with the deploy.
+      IMAGE_TAG: ${{ inputs.commit || github.sha }}
 
     steps:
       # First, so an older run that waited for a runner stops before the
-      # image push moves `latest`.
+      # image push moves `latest`. A dispatch's commit and flag are passed through; a push
+      # passes empty values, which the action reads as today's check.
       - name: Refuse to deploy over a newer commit
-        uses: branchLeft/github-workflows/.github/actions/deploy-order@69b39a6faf679eb22ad4204415994a258373ab96 # v2.7.0
+        uses: branchLeft/github-workflows/.github/actions/deploy-order@4bbbbeeada6e53a61c1893d0e366891140eca0ac # v2.9.0
         with:
           job-name: 'Build, push & deploy'
+          commit: ${{ inputs.commit }}
+          allow-older-commit: ${{ inputs.allow-older-commit }}
+
+      # A dispatch runs no checks of its own, so the named commit must have passed them on
+      # its own push to main. Failed, unfinished and missing checks are all refused, with or
+      # without allow-older-commit. The names are those of the checks and e2e jobs.
+      - name: Refuse a commit that did not pass its checks on main
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          api="repos/$GITHUB_REPOSITORY/actions"
+          runs=$(gh api "$api/workflows/ci.yml/runs?head_sha=$COMMIT&event=push&branch=main&per_page=100" \
+            --jq '.workflow_runs[].id')
+          for run in $runs; do
+            passed=$(gh api "$api/runs/$run/jobs?filter=latest&per_page=100" --jq '
+              [.jobs[] | select(.conclusion == "success") | .name
+                | select(. == "Typecheck, Pre-commit & Coverage" or . == "End-to-end tests")]
+              | unique | length')
+            if [ "$passed" = 2 ]; then
+              echo "$COMMIT passed its checks on main in run $run"
+              exit 0
+            fi
+          done
+          echo "::error::$COMMIT has no push run on main in which both required checks passed"
+          exit 1
 
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.commit || github.sha }}
           persist-credentials: false
 
       - name: Log in to GHCR

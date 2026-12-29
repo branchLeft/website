@@ -79,6 +79,30 @@ sudo -n /usr/local/sbin/branchleft-deploy website ghcr.io/branchleft/website@<DI
 
 Expect `branchleft-deploy: website now pinned to ghcr.io/branchleft/website@<DIGEST>`.
 
+### Roll back to an older commit
+
+A push to `main` deploys its head. To put an older commit on `app1`, dispatch the
+same workflow from `main` with the full sha of a commit that is on `main`:
+
+```bash
+gh workflow run ci.yml --ref main -f commit=<SHA> -f allow-older-commit=true
+```
+
+or use the Run workflow button on the CI workflow, with `main` selected and the same two
+inputs. Only the `deploy` job runs: it builds and pushes that commit's image, moves
+`latest` to it, attests it and pins `app1` to its digest. With `allow-older-commit` left
+false, the dispatch deploys only the head of `main`.
+
+The dispatch refuses a commit whose typecheck and end-to-end jobs did not both succeed on
+its own push to `main`, whatever the flag says.
+
+The attestation of a rolled-back image names the head of `main`, the commit the run started
+from. The commit it was built from is its image tag.
+
+A rollback does not last by itself. A deploy of `main`'s head that is still waiting, or is
+re-run later, puts the rolled-back change back. Reject or cancel any waiting deploy first,
+do not re-run one afterwards, and revert the change on `main` before the next merge.
+
 ## 4. Verify
 
 On the host:
