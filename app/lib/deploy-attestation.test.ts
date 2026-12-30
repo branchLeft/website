@@ -12,6 +12,7 @@ const WORKFLOW_PATH = '.github/workflows/ci.yml';
 const SIGNER_WORKFLOW = `branchLeft/website/${WORKFLOW_PATH}`;
 const ATTEST_ACTION =
   /^branchLeft\/github-workflows\/\.github\/actions\/attest-and-verify-image@[0-9a-f]{40}\b/;
+const BUILD_JOB = 'build';
 const DEPLOY_JOB = 'deploy';
 
 const source = readRepoFile(WORKFLOW_PATH);
@@ -53,8 +54,9 @@ function stepInput(step: string, key: string): string | undefined {
 }
 
 const allJobs = jobs();
+const buildSteps = steps(allJobs.get(BUILD_JOB) ?? []);
+const digestAt = buildSteps.findIndex((step) => /^ {8}id: digest$/m.test(step));
 const deploySteps = steps(allJobs.get(DEPLOY_JOB) ?? []);
-const digestAt = deploySteps.findIndex((step) => /^ {8}id: digest$/m.test(step));
 const attestAt = deploySteps.findIndex((step) => {
   const uses = /^ {8}uses:\s*(\S+)/m.exec(step)?.[1] ?? '';
   return ATTEST_ACTION.test(uses);
@@ -62,16 +64,41 @@ const attestAt = deploySteps.findIndex((step) => {
 const firstSshAt = deploySteps.findIndex((step) => /ssh/i.test(step));
 
 describe('website deploy attestation', () => {
-  it('has a deploy job, a digest step and an attest step to check', () => {
+  it('has a build job that resolves the digest, and a deploy job with an attest step and ssh', () => {
+    expect(buildSteps.length).toBeGreaterThan(0);
     expect(deploySteps.length).toBeGreaterThan(0);
     expect(digestAt).toBeGreaterThanOrEqual(0);
     expect(attestAt).toBeGreaterThanOrEqual(0);
     expect(firstSshAt).toBeGreaterThanOrEqual(0);
   });
 
-  it('attests and verifies the digest after it is resolved and before any step that touches ssh', () => {
-    expect(attestAt).toBeGreaterThan(digestAt);
+  it('grants the deploy job packages: write, because its attest step pushes the bundle to the registry', () => {
+    expect(source).toMatch(/^ {2}deploy:[\s\S]*?^ {6}packages: write$/m);
+    expect(source).not.toMatch(/^ {2}deploy:[\s\S]*?^ {6}packages: read$/m);
+  });
+
+  it('attests and verifies the digest before any step that touches ssh', () => {
     expect(attestAt).toBeLessThan(firstSshAt);
+  });
+
+  it('deploys only after build and the scan of its digest both finished', () => {
+    expect(source).toMatch(/^ {2}deploy:[\s\S]*?^ {4}needs: \[build, scan\]$/m);
+  });
+
+  it('gates deploy on a successful build and a successful scan, with no way around either', () => {
+    const condition = jobs()
+      .get(DEPLOY_JOB)
+      ?.find((line) => /^ {4}if: /.test(line));
+    expect(condition).toBe(
+      "    if: ${{ !cancelled() && needs.build.result == 'success' && needs.scan.result == 'success' }}"
+    );
+  });
+
+  it('scans the digest that build pushed, so the scan gates the image that deploy pins', () => {
+    const scanJob = allJobs.get('scan') ?? [];
+    expect(scanJob.join('\n')).toContain(
+      'image: ghcr.io/branchleft/website@${{ needs.build.outputs.digest }}'
+    );
   });
 
   it('uses the shared action pinned by full commit sha, once', () => {
@@ -86,7 +113,7 @@ describe('website deploy attestation', () => {
     expect(stepInput(step, 'image')).toBe('ghcr.io/branchleft/website');
     expect(stepInput(step, 'repo')).toBe('branchLeft/website');
     expect(stepInput(step, 'signer-workflow')).toBe(SIGNER_WORKFLOW);
-    expect(stepInput(step, 'digest')).toBe('${{ steps.digest.outputs.digest }}');
+    expect(stepInput(step, 'digest')).toBe('${{ needs.build.outputs.digest }}');
     expect(step).not.toMatch(/workflow_ref/);
   });
 

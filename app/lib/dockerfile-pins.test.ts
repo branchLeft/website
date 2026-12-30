@@ -4,12 +4,12 @@ import { describe, expect, it } from 'vitest';
 
 import { readRepoFile } from './test-helpers/repo-text';
 
-// The base image digest is the index of node:26.14.0-alpine (alpine 3.25), the
-// base the image scan was run against on 2026-12-05. Its zlib is already 1.4-r0;
-// the npm-bundled tar, glob and minimatch findings have no npm release that
-// carries a fix (npm 12.2.3 still bundles tar 7.5.x), so the pins below stand.
+// The base image digest is the index of node:26.15.1-alpine, the base the image
+// scan was run against on 2026-12-29: it clears the node CVE that 26.14.0 carried.
+// The npm-bundled tar, glob and minimatch findings are removed from the runtime
+// image rather than fixed upstream (npm 12.2.3 still bundles tar 7.5.x).
 const SCANNED_BASE_DIGEST =
-  'sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb';
+  'sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33';
 
 const dockerfile = readRepoFile('Dockerfile');
 const packageJson = JSON.parse(readRepoFile('package.json')) as {
@@ -43,15 +43,25 @@ describe('Dockerfile pins', () => {
 
   it('uses the scanned base digest for the base image', () => {
     const baseLine = fromLines(dockerfile)[0];
-    expect(baseLine).toBe(`FROM node:26.14.0-alpine@${SCANNED_BASE_DIGEST} AS base`);
+    expect(baseLine).toBe(`FROM node:26.15.1-alpine@${SCANNED_BASE_DIGEST} AS base`);
   });
 
   it('pins zlib to the alpine release (3.24 and 3.25) that fixes CVE-2026-4738', () => {
-    expect(dockerfile).toMatch(/^RUN apk add --no-cache zlib=1\.4-r0$/m);
+    expect(dockerfile).toMatch(/^RUN apk add --no-cache zlib=1\.4-r0 \\$/m);
+  });
+
+  it('upgrades busybox and ssl_client past their High findings in the base', () => {
+    expect(dockerfile).toMatch(/^ {4}&& apk upgrade --no-cache busybox busybox-binsh ssl_client$/m);
   });
 
   it('pins the global npm release that carries the fixed bundled packages', () => {
     expect(dockerfile).toMatch(/^RUN npm install --global npm@12\.2\.2$/m);
+  });
+
+  it('removes the node image npm from the runtime stage, after its FROM base', () => {
+    const runtime = dockerfile.slice(dockerfile.lastIndexOf('\nFROM base\n'));
+    expect(runtime).toMatch(/^RUN rm -rf \/usr\/local\/lib\/node_modules\/npm /m);
+    expect(runtime).not.toMatch(/npm install --global/);
   });
 
   it('takes the pnpm release from package.json packageManager, never a literal in the Dockerfile', () => {

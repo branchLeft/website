@@ -9,7 +9,8 @@ import { ciJobBlock, readRepoFile } from './test-helpers/repo-text';
 // push moves `latest`. The workflow is read as text, the way deploy-attestation.test.ts
 // reads it.
 const WORKFLOW_PATH = '.github/workflows/ci.yml';
-const DEPLOY_JOB = 'deploy';
+// Both jobs that pin an image: build (the push) and deploy (the attest and pin to app1).
+const DEPLOY_JOBS = ['build', 'deploy'];
 const STEP_NAME = 'Refuse to deploy over a newer commit';
 const USES =
   /^uses: branchLeft\/github-workflows\/\.github\/actions\/deploy-order@[0-9a-f]{40} # v\d+\.\d+\.\d+$/;
@@ -78,23 +79,26 @@ function guardProblems(source: string, job: string): string[] {
   return problems;
 }
 
-// The workflow with one named step removed from a job, for the sabotage case.
-function withoutStep(source: string, name: string): string {
+// The workflow with one named step removed from one job, for the sabotage case.
+function withoutStep(source: string, name: string, job: string): string {
   const lines = source.split('\n');
-  const start = lines.findIndex((line) => line === `      - name: ${name}`);
+  const jobAt = lines.findIndex((line) => line === `  ${job}:`);
+  const start = lines.findIndex((line, i) => i > jobAt && line === `      - name: ${name}`);
   let end = start + 1;
   while (end < lines.length && !/^ {6}- /.test(lines[end]) && !/^ {2}\S/.test(lines[end])) end++;
   return [...lines.slice(0, start), ...lines.slice(end)].join('\n');
 }
 
 describe('website deploy job refuses to deploy over a newer commit', () => {
-  it('runs the pinned deploy-order action first, with the job name and both read scopes', () => {
-    expect(guardProblems(workflow, DEPLOY_JOB)).toEqual([]);
-  });
+  for (const job of DEPLOY_JOBS) {
+    it(`job "${job}" runs the pinned deploy-order action first, with the job name and both read scopes`, () => {
+      expect(guardProblems(workflow, job)).toEqual([]);
+    });
 
-  it('names the job when the step is removed', () => {
-    const problems = guardProblems(withoutStep(workflow, STEP_NAME), DEPLOY_JOB);
-    expect(problems.join('\n')).toContain(`job "${DEPLOY_JOB}"`);
-    expect(problems.length).toBeGreaterThan(0);
-  });
+    it(`job "${job}" is named when the step is removed`, () => {
+      const problems = guardProblems(withoutStep(workflow, STEP_NAME, job), job);
+      expect(problems.join('\n')).toContain(`job "${job}"`);
+      expect(problems.length).toBeGreaterThan(0);
+    });
+  }
 });

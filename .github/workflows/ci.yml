@@ -218,8 +218,12 @@ jobs:
       - name: Verify every locked @branchleft package
         uses: branchLeft/github-workflows/.github/actions/verify-package-attestations@97d842affb6ca6a556cc727d1a56dcac15db76af # v1.3.4
 
-  deploy:
-    name: Build, push & deploy
+  # Four jobs in order: build pushes the image and exposes its digest, scan
+  # gates that digest, deploy attests and pins only what scan passed. Attest
+  # sits in deploy, never in build, so an image with a critical or high finding
+  # is never attested or deployed.
+  build:
+    name: Build & push image
     runs-on: ubuntu-latest
     needs: [checks, e2e]
     # A push deploys once checks and e2e succeed. A dispatch from main skips both (they
@@ -237,16 +241,14 @@ jobs:
       cancel-in-progress: false
       queue: max
     # packages: write is scoped to this job alone, on the one trigger that
-    # ever runs it -- a PR build must never sit in the same permissions block
-    # as a publish credential (mailgun-shim-image.yml's reasoning, copied
+    # ever pushes an image -- a PR build must never sit in the same permissions
+    # block as a publish credential (mailgun-shim-image.yml's reasoning, copied
     # here verbatim). actions: read lets deploy-order read this workflow's
     # runs; it is read-only.
     permissions:
       actions: read
       contents: read
       packages: write
-      id-token: write
-      attestations: write
     # Observed 1.42-2.88min over the last 5 successful runs (p95 2.88min) --
     # small sample (only push-to-main triggers this job), so a wider margin
     # than the p95-driven jobs above.
@@ -256,6 +258,8 @@ jobs:
       # The commit really deployed: the named one on a dispatch, else this run's.
       # Tags the image and every record of it, so `latest` moves with the deploy.
       IMAGE_TAG: ${{ inputs.commit || github.sha }}
+    outputs:
+      digest: ${{ steps.digest.outputs.digest }}
 
     steps:
       # First, so an older run that waited for a runner stops before the
@@ -264,7 +268,7 @@ jobs:
       - name: Refuse to deploy over a newer commit
         uses: branchLeft/github-workflows/.github/actions/deploy-order@4bbbbeeada6e53a61c1893d0e366891140eca0ac # v2.9.0
         with:
-          job-name: 'Build, push & deploy'
+          job-name: 'Build & push image'
           commit: ${{ inputs.commit }}
           allow-older-commit: ${{ inputs.allow-older-commit }}
 
@@ -336,6 +340,67 @@ jobs:
           fi
           echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
 
+  # Scans the pushed digest with the shared image scan. It fails on a critical
+  # or high finding that no exemption covers, and writes the SBOM artifact. A
+  # reusable workflow is called at job level, so this is a job and not a step.
+  # Pinned by full commit SHA, as ghost-platform pins it. It runs after a push
+  # and after a dispatch alike, so deploy is never skipped by a dispatch.
+  scan:
+    name: Scan image
+    needs: build
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    permissions:
+      contents: read
+      packages: read
+    uses: branchLeft/github-workflows/.github/workflows/image-scan.yml@2a3dec60864abc9e30bf5099b3554713aa6027b2 # v1.7.0
+    with:
+      image: ghcr.io/branchleft/website@${{ needs.build.outputs.digest }}
+
+  deploy:
+    name: Attest & deploy
+    runs-on: ubuntu-latest
+    needs: [build, scan]
+    # Only an image that built and passed the scan is attested or deployed.
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.scan.result == 'success' }}
+    concurrency:
+      group: website-production-deploy
+      cancel-in-progress: false
+      queue: max
+    # id-token and attestations: write are for the attest step alone.
+    # packages: write is for the attest step, which pushes its bundle to ghcr.io.
+    permissions:
+      actions: read
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    timeout-minutes: 15
+    env:
+      IMAGE: ghcr.io/branchleft/website
+
+    steps:
+      # First, so an older run that waited for the scan stops before any pin.
+      # A dispatch's commit and flag are passed through; a push passes empty values.
+      - name: Refuse to deploy over a newer commit
+        uses: branchLeft/github-workflows/.github/actions/deploy-order@4bbbbeeada6e53a61c1893d0e366891140eca0ac # v2.9.0
+        with:
+          job-name: 'Attest & deploy'
+          commit: ${{ inputs.commit }}
+          allow-older-commit: ${{ inputs.allow-older-commit }}
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit || github.sha }}
+          persist-credentials: false
+
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
       # Signs the pushed digest with a keyless GitHub artifact attestation, then
       # verifies it with the identity below and checks that a wrong identity is
       # refused. It sits before every SSH step, so a digest that did not verify
@@ -349,7 +414,7 @@ jobs:
         uses: branchLeft/github-workflows/.github/actions/attest-and-verify-image@97d842affb6ca6a556cc727d1a56dcac15db76af # v1.3.4
         with:
           image: ghcr.io/branchleft/website
-          digest: ${{ steps.digest.outputs.digest }}
+          digest: ${{ needs.build.outputs.digest }}
           signer-workflow: branchLeft/website/.github/workflows/ci.yml
           repo: branchLeft/website
 
@@ -387,7 +452,7 @@ jobs:
       - name: Pin app1 to the pushed digest and restart the stack
         env:
           HETZNER_APP1_HOST: ${{ vars.HETZNER_APP1_HOST }}
-          DIGEST: ${{ steps.digest.outputs.digest }}
+          DIGEST: ${{ needs.build.outputs.digest }}
         run: |
           ssh -i ~/.ssh/app1_deploy_key "deploy@$HETZNER_APP1_HOST" \
             "sudo -n /usr/local/sbin/branchleft-deploy website $IMAGE@$DIGEST"
