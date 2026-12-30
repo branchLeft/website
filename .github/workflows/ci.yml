@@ -93,16 +93,22 @@ jobs:
           persist-credentials: false
 
       - name: Test the gate script
-        run: python3 -m unittest scripts/test_changeset_gate.py
+        run: python3 -m unittest scripts/test_changeset_gate.py scripts/test_release_commit.py
 
       - name: Gate self-test
         run: python3 scripts/changeset_gate.py --self-test
 
       - name: Require a changeset for shipped surface
-        # The base branch goes through env so it is never parsed as shell.
+        # Branch and author are only read by the gate's one exemption, changesets'
+        # own release pull request (branch changeset-release/main, opened by the
+        # branchleft-release App). They go through env so they are never parsed as shell.
         env:
           BASE_REF: ${{ github.base_ref }}
-        run: python3 scripts/changeset_gate.py --base "origin/$BASE_REF"
+          HEAD_REF: ${{ github.head_ref }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          python3 scripts/changeset_gate.py --base "origin/$BASE_REF" \
+            --head-ref "$HEAD_REF" --author "$PR_AUTHOR"
 
   e2e:
     name: End-to-end tests
@@ -510,8 +516,18 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
-      - name: Fail when any job failed or was cancelled
+      - name: Fail when any job failed or was cancelled, or the gate did not pass
+        # A skipped job counts as passed here, so a pull request is held to its
+        # gate directly: on a pull request the gate must be success, because a
+        # failed gate skips every job after it.
         env:
           NEEDS: ${{ toJSON(needs) }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
-          python3 -c 'import json, os, sys; r = json.loads(os.environ["NEEDS"]); bad = {k: v["result"] for k, v in r.items() if v["result"] in ("failure", "cancelled")}; print(bad or "every job passed or was skipped"); sys.exit(1 if bad else 0)'
+          python3 -c 'import json, os, sys
+          r = json.loads(os.environ["NEEDS"])
+          bad = {k: v["result"] for k, v in r.items() if v["result"] in ("failure", "cancelled")}
+          if os.environ["EVENT_NAME"] == "pull_request" and r["changeset-gate"]["result"] != "success":
+              bad["changeset-gate"] = r["changeset-gate"]["result"]
+          print(bad or "every job passed or was skipped")
+          sys.exit(1 if bad else 0)'

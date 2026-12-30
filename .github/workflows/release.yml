@@ -103,27 +103,20 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
 
-      # Rebuilds the release branch from main every run, as changesets/action
-      # did, so it carries exactly one commit on top of main.
+      # scripts/release_commit.py builds the commit through the API: a commit
+      # the runner makes itself is unsigned, and the default branch requires
+      # signatures. GitHub signs a commit the App creates that way. It rebuilds
+      # the release branch from main every run, so it carries exactly one
+      # commit on top of main, and writes changed=true|false to GITHUB_OUTPUT.
       - name: Commit the version bump to the release branch
         if: steps.pending.outputs.count != '0'
         id: commit
         env:
           APP_TOKEN: ${{ steps.token.outputs.token }}
+          RELEASE_BRANCH: ${{ env.RELEASE_BRANCH }}
         run: |
-          if [ -z "$(git status --porcelain)" ]; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          git checkout -B "$RELEASE_BRANCH"
-          git add -A
-          git -c user.name="github-actions[bot]" \
-            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -m "chore: version packages"
-          git push --force \
-            "https://x-access-token:${APP_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
-            "$RELEASE_BRANCH"
-          echo "changed=true" >> "$GITHUB_OUTPUT"
+          python3 scripts/release_commit.py --repo "$GITHUB_REPOSITORY" \
+            --branch "$RELEASE_BRANCH" --message "chore: version packages"
 
       - name: Open or update the release pull request
         if: steps.pending.outputs.count != '0' && steps.commit.outputs.changed == 'true'
