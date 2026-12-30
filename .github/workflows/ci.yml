@@ -216,7 +216,7 @@ jobs:
       # published before attestation began, or carries a signed attestation
       # from the repository and workflow the action's table names for it.
       - name: Verify every locked @branchleft package
-        uses: branchLeft/github-workflows/.github/actions/verify-package-attestations@97d842affb6ca6a556cc727d1a56dcac15db76af # v1.3.4
+        uses: branchLeft/github-workflows/.github/actions/verify-package-attestations@a470586af6f978a45fa43e7c518820ccd520f86b # v2.5.0
 
   # Four jobs in order: build pushes the image and exposes its digest, scan
   # gates that digest, deploy attests and pins only what scan passed. Attest
@@ -352,7 +352,7 @@ jobs:
     permissions:
       contents: read
       packages: read
-    uses: branchLeft/github-workflows/.github/workflows/image-scan.yml@2a3dec60864abc9e30bf5099b3554713aa6027b2 # v1.7.0
+    uses: branchLeft/github-workflows/.github/workflows/image-scan.yml@a470586af6f978a45fa43e7c518820ccd520f86b # v2.5.0
     with:
       image: ghcr.io/branchleft/website@${{ needs.build.outputs.digest }}
 
@@ -411,7 +411,7 @@ jobs:
       # job alone. The same value, with the source ref `refs/heads/main`, is what
       # app1's branchleft-deploy checks once the image is registered there.
       - name: Attest and verify the pushed image
-        uses: branchLeft/github-workflows/.github/actions/attest-and-verify-image@97d842affb6ca6a556cc727d1a56dcac15db76af # v1.3.4
+        uses: branchLeft/github-workflows/.github/actions/attest-and-verify-image@a470586af6f978a45fa43e7c518820ccd520f86b # v2.5.0
         with:
           image: ghcr.io/branchleft/website
           digest: ${{ needs.build.outputs.digest }}
