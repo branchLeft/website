@@ -34,7 +34,10 @@ jobs:
     runs-on: ubuntu-latest
     # Not run by a dispatch: the deploy job refuses a named commit that did not pass these
     # on its own push to main.
-    if: github.event_name != 'workflow_dispatch'
+    # The changeset gate runs first: a missing changeset fails it, and these
+    # jobs are then skipped. A skipped gate (a push) does not stop them.
+    needs: changeset-gate
+    if: ${{ !cancelled() && needs.changeset-gate.result != 'failure' && github.event_name != 'workflow_dispatch' }}
     # Observed 0.77-1.1min over the last 20 successful runs (p95 1.08min).
     timeout-minutes: 15
 
@@ -107,7 +110,10 @@ jobs:
     # needs libicudata.so.74 (24.04) and fails to launch there. Move back to
     # ubuntu-latest once Playwright ships a WebKit build for 26.04.
     runs-on: ubuntu-24.04
-    if: github.event_name != 'workflow_dispatch'
+    # The changeset gate runs first: a missing changeset fails it, and these
+    # jobs are then skipped. A skipped gate (a push) does not stop them.
+    needs: changeset-gate
+    if: ${{ !cancelled() && needs.changeset-gate.result != 'failure' && github.event_name != 'workflow_dispatch' }}
     # Observed 2.05-2.72min over the last 20 successful runs (p95 2.55min).
     # 20, not 15: the install-deps retry budget is 1035s (see the composite).
     timeout-minutes: 20
@@ -140,7 +146,10 @@ jobs:
   docker-build:
     name: docker build (website)
     runs-on: ubuntu-latest
-    if: github.event_name != 'workflow_dispatch'
+    # The changeset gate runs first: a missing changeset fails it, and these
+    # jobs are then skipped. A skipped gate (a push) does not stop them.
+    needs: changeset-gate
+    if: ${{ !cancelled() && needs.changeset-gate.result != 'failure' && github.event_name != 'workflow_dispatch' }}
     # Build-only, no credentials -- proves the Dockerfile still builds on
     # every PR and on push, mirroring ghost-platform's mailgun-shim-image.yml
     # split of a credential-free build job and a separate push-and-deploy job.
@@ -162,7 +171,10 @@ jobs:
   compose-smoke:
     name: Compose runtime smoke
     runs-on: ubuntu-latest
-    if: github.event_name != 'workflow_dispatch'
+    # The changeset gate runs first: a missing changeset fails it, and these
+    # jobs are then skipped. A skipped gate (a push) does not stop them.
+    needs: changeset-gate
+    if: ${{ !cancelled() && needs.changeset-gate.result != 'failure' && github.event_name != 'workflow_dispatch' }}
     # Starts deploy/compose.yml against the image built here, then checks the
     # app answers, a failed contact send reaches the shared counter volume and
     # the metrics service reads it back. Dummy SMTP values: the send is meant
@@ -195,7 +207,10 @@ jobs:
   verify-package-attestations:
     name: Verify package attestations
     runs-on: ubuntu-latest
-    if: github.event_name != 'workflow_dispatch'
+    # The changeset gate runs first: a missing changeset fails it, and these
+    # jobs are then skipped. A skipped gate (a push) does not stop them.
+    needs: changeset-gate
+    if: ${{ !cancelled() && needs.changeset-gate.result != 'failure' && github.event_name != 'workflow_dispatch' }}
     # Not yet observed: set from the first run's duration with headroom.
     timeout-minutes: 10
     # Exactly what the action needs: contents to read the lockfile, packages
@@ -483,3 +498,20 @@ jobs:
       - name: Remove the deploy SSH key
         if: always()
         run: rm -f ~/.ssh/app1_deploy_key
+
+  # The one check to require in branch protection. Skipped jobs report as skipped,
+  # which a required check passes, so this job fails on any failure or cancellation
+  # in the run, including a failed changeset gate.
+  required:
+    name: CI required
+    if: always()
+    needs: [changeset-gate, checks, e2e, docker-build, compose-smoke, verify-package-attestations, build, scan, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Fail when any job failed or was cancelled
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          python3 -c 'import json, os, sys; r = json.loads(os.environ["NEEDS"]); bad = {k: v["result"] for k, v in r.items() if v["result"] in ("failure", "cancelled")}; print(bad or "every job passed or was skipped"); sys.exit(1 if bad else 0)'
