@@ -22,6 +22,7 @@
 # dependabot.yml is released.
 /.github/workflows/ci.yml             @branchLeft/branchleft-admin
 /.github/workflows/codeql.yml         @branchLeft/branchleft-admin
+/.github/workflows/release.yml         @branchLeft/branchleft-admin
 /.github/actions/                     @branchLeft/branchleft-admin
 **/CODEOWNERS                         @branchLeft/branchleft-admin
 
@@ -60,4 +61,3 @@
 /.github/CODEOWNERS      @branchLeft/branchleft-admin
 /.github/workflows/standards.yml  @branchLeft/branchleft-admin
 /.github/workflows/docs-lint.yml  @branchLeft/branchleft-admin
-/.github/workflows/release.yml  @branchLeft/branchleft-admin
