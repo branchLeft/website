@@ -511,7 +511,18 @@ jobs:
   required:
     name: CI required
     if: always()
-    needs: [changeset-gate, checks, e2e, docker-build, compose-smoke, verify-package-attestations, build, scan, deploy]
+    needs:
+      [
+        changeset-gate,
+        checks,
+        e2e,
+        docker-build,
+        compose-smoke,
+        verify-package-attestations,
+        build,
+        scan,
+        deploy,
+      ]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}

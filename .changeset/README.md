@@ -6,7 +6,7 @@ Create `.changeset/<slug>.md`, with any slug not already taken:
 
 ```markdown
 ---
-"branchleft-website": minor
+'branchleft-website': minor
 ---
 
 One line saying what a reader sees change.
