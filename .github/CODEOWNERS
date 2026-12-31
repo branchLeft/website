@@ -60,3 +60,4 @@
 /.github/CODEOWNERS      @branchLeft/branchleft-admin
 /.github/workflows/standards.yml  @branchLeft/branchleft-admin
 /.github/workflows/docs-lint.yml  @branchLeft/branchleft-admin
+/.github/workflows/release.yml  @branchLeft/branchleft-admin
