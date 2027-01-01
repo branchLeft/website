@@ -1,0 +1,44 @@
+{
+  "exemptions": [
+    {
+      "vulnerability": "CVE-2026-120664",
+      "package": "libcrypto3",
+      "image": "ghcr.io/branchleft/website",
+      "reason": "No fixed Alpine build exists: libcrypto3 3.5.10-r0 is the newest in Alpine 3.23, 3.24, 3.25 and edge (checked 2027-01-01). The DoS needs an application verify callback that accepts all verification errors. No such callback is set in this repo (no rejectUnauthorized false, no NODE_TLS_REJECT_UNAUTHORIZED). Not verified that Node's bundled TLS path never uses one; the owner should confirm.",
+      "granted": "2027-01-01",
+      "expires": "2027-01-31"
+    },
+    {
+      "vulnerability": "CVE-2026-120664",
+      "package": "libssl3",
+      "image": "ghcr.io/branchleft/website",
+      "reason": "No fixed Alpine build exists: libssl3 3.5.10-r0 is the newest in Alpine 3.23, 3.24, 3.25 and edge (checked 2027-01-01). The DoS needs an application verify callback that accepts all verification errors. No such callback is set in this repo (no rejectUnauthorized false, no NODE_TLS_REJECT_UNAUTHORIZED). Not verified that Node's bundled TLS path never uses one; the owner should confirm.",
+      "granted": "2027-01-01",
+      "expires": "2027-01-31"
+    },
+    {
+      "vulnerability": "CVE-2026-157324",
+      "package": "busybox",
+      "image": "ghcr.io/branchleft/website",
+      "reason": "No fixed Alpine build exists: busybox 1.38.0-r13 is the newest in Alpine 3.23, 3.24, 3.25 and edge (checked 2027-01-01). The flaw is in busybox httpd CGI proxy-header handling. The image's CMD runs react-router-serve, and busybox httpd is not started. The HEALTHCHECK uses busybox wget over plain HTTP to 127.0.0.1 only.",
+      "granted": "2027-01-01",
+      "expires": "2027-01-31"
+    },
+    {
+      "vulnerability": "CVE-2026-157324",
+      "package": "busybox-binsh",
+      "image": "ghcr.io/branchleft/website",
+      "reason": "No fixed Alpine build exists: busybox-binsh 1.38.0-r13 is the newest in Alpine 3.23, 3.24, 3.25 and edge (checked 2027-01-01). The flaw is in busybox httpd CGI proxy-header handling. The image's CMD runs react-router-serve, and busybox httpd is not started. The HEALTHCHECK uses busybox wget over plain HTTP to 127.0.0.1 only.",
+      "granted": "2027-01-01",
+      "expires": "2027-01-31"
+    },
+    {
+      "vulnerability": "CVE-2026-157324",
+      "package": "ssl_client",
+      "image": "ghcr.io/branchleft/website",
+      "reason": "No fixed Alpine build exists: ssl_client 1.38.0-r13 is the newest in Alpine 3.23, 3.24, 3.25 and edge (checked 2027-01-01). The flaw is in busybox httpd CGI proxy-header handling, which is not started in this image. ssl_client is used only for HTTPS by busybox wget, and the HEALTHCHECK uses plain HTTP.",
+      "granted": "2027-01-01",
+      "expires": "2027-01-31"
+    }
+  ]
+}

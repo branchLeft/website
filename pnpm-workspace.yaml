@@ -12,6 +12,7 @@ overrides:
   proxy-addr: 2.0.8
   body-parser: 2.4.0
   compression: 1.8.2
+  js-yaml: 4.3.3
   source-map-js: 1.2.2
   zod: 4.6.6
   'undici@8': 8.12.2

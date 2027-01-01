@@ -24,6 +24,8 @@
 /.github/workflows/codeql.yml         @branchLeft/branchleft-admin
 /.github/actions/                     @branchLeft/branchleft-admin
 **/CODEOWNERS                         @branchLeft/branchleft-admin
+# The image-scan exemption register (SEC-5): the platform owner reviews every change.
+/.image-scan-exemptions.json          @branchLeft/branchleft-admin
 
 # 2. The owner's words: marketing, product and legal text.
 /app/routes/home.tsx                  @branchLeft/branchleft-admin
