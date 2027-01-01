@@ -12,6 +12,8 @@ The dev server (`pnpm dev` / `pnpm start`) is long-running: never run it in the 
 
 Pre-commit runs prettier through pnpm. Commit with Node 26.5.0 (`.nvmrc`) first on PATH; Node 20 fails with `ERR_VM_DYNAMIC_IMPORT_CALLBACK_MISSING`.
 
+Engineering notes go in `docs/`, not the repository root.
+
 ## Routing
 
 - Framework Mode with SSR on (`ssr: true`). Do not set `ssr: false`, add SPA mode or introduce RSC APIs.
