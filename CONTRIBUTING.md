@@ -27,6 +27,8 @@ pnpm test:unit --run --coverage
 pnpm test:e2e              # Playwright + axe-core; requires: pnpm exec playwright install --with-deps chromium webkit
 ```
 
+A pull request that changes what the site ships also needs a fragment in `.changeset/`, which the `changeset-gate` job checks; see [RELEASING.md](RELEASING.md).
+
 ## Pre-commit hooks
 
 This repo uses [pre-commit](https://pre-commit.com) (config in [.pre-commit-config.yaml](.pre-commit-config.yaml)) to run formatting, linting, and unit tests automatically on `git commit`:
@@ -40,7 +42,7 @@ If a hook fails, it usually auto-fixes the issue (Prettier, whitespace) — re-s
 
 ## Accessibility
 
-Every route needs a Playwright test asserting zero axe violations — see `CLAUDE.md` → Code and Tests. Accessibility failures block merge; this isn't optional.
+Every page route needs a Playwright test asserting zero axe violations — see `CLAUDE.md` → Code and Tests. Accessibility failures block merge; this isn't optional.
 
 ## Content & copy
 
