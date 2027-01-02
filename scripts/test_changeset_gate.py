@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import changeset_gate as gate  # noqa: E402
 
-GOOD = "---\nbump: minor\n---\nA reader sees this change.\n"
+GOOD = '---\n"branchleft-website": minor\n---\nA reader sees this change.\n'
 
 
 class ShippedSurfaceTest(unittest.TestCase):
@@ -52,22 +52,68 @@ class FragmentTest(unittest.TestCase):
     def test_well_formed_fragment_passes(self) -> None:
         self.assertIsNone(gate.fragment_error(GOOD))
 
-    def test_bump_none_is_a_valid_opt_out(self) -> None:
-        text = "---\nbump: none\n---\nNothing a reader sees.\n"
-        self.assertIsNone(gate.fragment_error(text))
+    def test_empty_front_matter_is_a_valid_opt_out(self) -> None:
+        self.assertIsNone(gate.fragment_error("---\n---\n"))
+
+    def test_bump_none_and_old_bump_key_fail(self) -> None:
+        self.assertIsNotNone(gate.fragment_error("---\nbump: none\n---\nQuiet.\n"))
+        self.assertIsNotNone(gate.fragment_error("---\nbump: minor\n---\nX\n"))
 
     def test_bad_bump_value_fails(self) -> None:
-        self.assertIsNotNone(gate.fragment_error("---\nbump: huge\n---\nX\n"))
+        text = '---\n"branchleft-website": huge\n---\nX\n'
+        self.assertIsNotNone(gate.fragment_error(text))
+
+    def test_other_package_name_fails(self) -> None:
+        text = '---\n"other-pkg": patch\n---\nX\n'
+        self.assertIsNotNone(gate.fragment_error(text))
 
     def test_missing_front_matter_fails(self) -> None:
         self.assertIsNotNone(gate.fragment_error("bump: minor\nSummary\n"))
 
     def test_extra_key_fails(self) -> None:
-        text = "---\nbump: minor\nname: x\n---\nSummary\n"
+        text = '---\n"branchleft-website": minor\n"other": patch\n---\nSummary\n'
         self.assertIsNotNone(gate.fragment_error(text))
 
     def test_missing_summary_fails(self) -> None:
-        self.assertIsNotNone(gate.fragment_error("---\nbump: patch\n---\n\n"))
+        text = '---\n"branchleft-website": patch\n---\n\n'
+        self.assertIsNotNone(gate.fragment_error(text))
+
+
+class ReleasePullRequestTest(unittest.TestCase):
+    def test_release_pull_request_is_exempt(self) -> None:
+        changes = [("M", "package.json"), ("A", "CHANGELOG.md"), ("D", ".changeset/c.md")]
+        self.assertTrue(
+            gate.is_release_pull_request(
+                gate.RELEASE_BRANCH, gate.RELEASE_AUTHOR, changes, lambda _: True
+            )
+        )
+
+    def test_other_branch_or_author_is_not_exempt(self) -> None:
+        changes = [("D", ".changeset/c.md")]
+        self.assertFalse(
+            gate.is_release_pull_request("feature/x", gate.RELEASE_AUTHOR, changes, lambda _: True)
+        )
+        self.assertFalse(
+            gate.is_release_pull_request(
+                gate.RELEASE_BRANCH, "branchleft-agent[bot]", changes, lambda _: True
+            )
+        )
+
+    def test_release_pull_request_with_code_change_is_not_exempt(self) -> None:
+        changes = [("D", ".changeset/c.md"), ("M", "app/routes/x.tsx")]
+        self.assertFalse(
+            gate.is_release_pull_request(
+                gate.RELEASE_BRANCH, gate.RELEASE_AUTHOR, changes, lambda _: True
+            )
+        )
+
+    def test_package_json_must_differ_only_in_version(self) -> None:
+        self.assertTrue(
+            gate.only_version_differs('{"a": 1}', '{"a": 1, "version": "0.0.1"}')
+        )
+        self.assertFalse(
+            gate.only_version_differs('{"a": 1}', '{"a": 2, "version": "0.0.1"}')
+        )
 
 
 class CheckTest(unittest.TestCase):
@@ -92,7 +138,7 @@ class CheckTest(unittest.TestCase):
 
     def test_malformed_added_fragment_fails_even_without_shipped_change(self) -> None:
         problems = self.run_check(
-            [("A", ".changeset/c.md")], "---\nbump: huge\n---\nX\n"
+            [("A", ".changeset/c.md")], '---\n"branchleft-website": huge\n---\nX\n'
         )
         self.assertEqual(len(problems), 1)
         self.assertIn(".changeset/c.md", problems[0])

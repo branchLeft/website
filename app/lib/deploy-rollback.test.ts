@@ -155,7 +155,9 @@ describe('ci.yml can deploy a named commit on main by dispatch', () => {
     ]) {
       const block = ciJobBlock(workflow, job);
       expect(block, job).not.toBeNull();
-      expect(jobIf(block ?? []), job).toBe("github.event_name != 'workflow_dispatch'");
+      expect(jobIf(block ?? []), job).toBe(
+        "${{ !cancelled() && needs.changeset-gate.result != 'failure' && github.event_name != 'workflow_dispatch' }}"
+      );
     }
   });
 
