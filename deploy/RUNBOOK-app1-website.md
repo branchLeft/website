@@ -21,8 +21,7 @@ What the role does and what stays outside it:
 
 The CI deploy job still holds the deploy SSH key and pins the host key. They go
 when the signed-image route replaces the SSH deploy, which needs the host
-applier (`promote_host`) switched on and the website's ledger entries written
-([ISSUE branchLeft/workspace#3132](https://github.com/branchLeft/workspace/issues/3132)).
+applier (`promote_host`) switched on and the website's ledger entries written.
 Until then, do not remove them from the workflow.
 
 Run every command from the root of a `branchLeft/website` checkout.
@@ -32,8 +31,7 @@ Run every command from the root of a `branchLeft/website` checkout.
 The host is provisioned with Docker, `branchleft-compose@.service`,
 `/usr/local/sbin/branchleft-deploy` and the `deploy` account, and `app1` is
 pulling its playbook from `shared-infra`. Host details (addresses, the
-owner's access key) are in the private `branchLeft/ops-docs` repository, not
-here.
+owner's access key) are kept privately by the operator, not here.
 
 ## 1. Check the host holds what the role delivers
 
@@ -117,7 +115,7 @@ curl -fsS --max-time 10 http://<APP1_PRIVATE_ADDRESS>:8080/ -o /dev/null && echo
 curl -fsS --max-time 10 http://<APP1_PRIVATE_ADDRESS>:9092/metrics
 ```
 
-`<APP1_PRIVATE_ADDRESS>` is in `branchLeft/ops-docs`. Expect two containers
+`<APP1_PRIVATE_ADDRESS>` is kept privately by the operator. Expect two containers
 `Up`, `app-ok`, and a `branchleft_website_contact_form_send_failures_total`
 line reading `0` on a freshly deployed stack. The role's own smoke test covers
 the app port only; the metrics line stays a check here.
@@ -132,5 +130,4 @@ side stays the procedure in `shared-infra/hetzner/RUNBOOK-provision-host.md`,
 `app1`, then remove the old line. `app1` has one deployer today
 (`branchLeft/website`); update this list as more land. The `deploy_slot_keys`
 role manages slot keys only and does not touch this key. The key and its
-secret are retired with the SSH deploy
-([ISSUE branchLeft/workspace#3132](https://github.com/branchLeft/workspace/issues/3132)).
+secret are retired with the SSH deploy.
