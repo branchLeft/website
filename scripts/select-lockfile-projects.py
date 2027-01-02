@@ -11,7 +11,7 @@ belongs to a pnpm project consuming a `@branchleft/*` package from the
 registry (a `link:` dependency does not count: it needs no registry read).
 Nothing is executed and nothing is interpolated: package.json is parsed as
 data, and a directory whose name falls outside the allow-list shape is
-skipped. 
+skipped.
 Exit 0 on success, 1 when more projects than MAX_PROJECTS are selected, so a
 huge change fails visibly instead of silently truncating.
 """
